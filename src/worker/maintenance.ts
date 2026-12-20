@@ -245,11 +245,11 @@ async function fuelReadings(db: D1Database): Promise<Reading[]> {
   }
 }
 
-maintenance.get("/reminders", async (c) => {
-  const db = c.env.DB;
+/** Reminders and deadlines as shown on the maintenance tab and the dashboard; null when there is no car. */
+export async function buildReminders(db: D1Database): Promise<RemindersResponse | null> {
   const now = today();
   const car = await db.prepare("SELECT start_km, purchase_date FROM cars ORDER BY id LIMIT 1").first<{ start_km: number; purchase_date: string | null }>();
-  if (!car) return c.json({ error: "not_found" }, 404);
+  if (!car) return null;
 
   const [manual, serviceRows, fuel, types, lastRows] = await Promise.all([
     db.prepare("SELECT date, km FROM km_readings").all<Reading>(),
@@ -278,5 +278,10 @@ maintenance.get("/reminders", async (c) => {
     ),
     deadlines: await deadlineRows(db, now),
   };
-  return c.json(body);
+  return body;
+}
+
+maintenance.get("/reminders", async (c) => {
+  const body = await buildReminders(c.env.DB);
+  return body ? c.json(body) : c.json({ error: "not_found" }, 404);
 });
