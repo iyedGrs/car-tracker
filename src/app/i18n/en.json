@@ -1,0 +1,10 @@
+{
+  "app": { "title": "KUV100 tracker", "loading": "Loading…", "error": "Something went wrong.", "retry": "Retry" },
+  "auth": { "forbidden": "This email does not have access to the app.", "signedInAs": "Signed in as {{email}}" },
+  "car": {
+    "title": "My car", "model": "Model", "year": "Year", "plate": "Plate",
+    "purchaseDate": "Purchase date", "km": "Current mileage (km)", "fuel": "Fuel",
+    "fuelSansPlomb": "Unleaded petrol (sans plomb)", "save": "Save", "saved": "Saved", "invalid": "Invalid values."
+  },
+  "settings": { "title": "Settings", "language": "Language", "name": "Display name" }
+}

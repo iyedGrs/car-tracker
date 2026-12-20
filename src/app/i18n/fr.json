@@ -1,0 +1,10 @@
+{
+  "app": { "title": "Suivi KUV100", "loading": "Chargement…", "error": "Une erreur est survenue.", "retry": "Réessayer" },
+  "auth": { "forbidden": "Cet email n'a pas accès à l'application.", "signedInAs": "Connecté : {{email}}" },
+  "car": {
+    "title": "Ma voiture", "model": "Modèle", "year": "Année", "plate": "Immatriculation",
+    "purchaseDate": "Date d'achat", "km": "Kilométrage actuel (km)", "fuel": "Carburant",
+    "fuelSansPlomb": "Essence sans plomb", "save": "Enregistrer", "saved": "Enregistré", "invalid": "Valeurs invalides."
+  },
+  "settings": { "title": "Réglages", "language": "Langue", "name": "Prénom affiché" }
+}
