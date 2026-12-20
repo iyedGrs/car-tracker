@@ -60,6 +60,16 @@
     "exportHint": "Fill-ups and services, opens in Excel",
     "account": "Account"
   },
+  "tank": {
+    "range": "Range shown before filling (km)",
+    "rangeHint": "The remaining km on the car's display, before you fill. Optional: lets the app check the tank.",
+    "sum": "{{before}} L + {{added}} L = {{after}} L",
+    "full": "Tank full: ticked \"Full tank\" for you",
+    "partial": "Not full: marked \"Partial\" for you",
+    "over": "More than the 35 L tank holds. Check the range or the amount.",
+    "bar": "Each bar = {{liters}} L (tank {{total}} L). An estimate: the car's range is itself a guess.",
+    "summary": "Tank: {{before}} L before, {{added}} L added, {{after}} L after"
+  },
   "install": {
     "title": "Install the app",
     "why": "Opens full screen from your home screen, like a normal app.",

@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type FuelData } from "./api";
 import { Icon } from "./ui/Icon";
+import { TankGauge } from "./ui/TankGauge";
 import { Choice, Sheet } from "./ui/Sheet";
 import { useNav } from "./ui/nav";
+import { estimateTank } from "../shared/tank";
 import type { FuelFill } from "../shared/types";
 
 const nowLocal = () => {
@@ -142,6 +144,8 @@ function FuelForm({ data, userId, lastKm, onSaved }: { data: FuelData; userId: n
   const [odometer, setOdometer] = useState("");
   const [amount, setAmount] = useState("");
   const [full, setFull] = useState(true);
+  const [fullTouched, setFullTouched] = useState(false);
+  const [range, setRange] = useState("");
   const [station, setStation] = useState("");
   const [liters, setLiters] = useState("");
   const [paidBy, setPaidBy] = useState<number>(userId);
@@ -152,6 +156,16 @@ function FuelForm({ data, userId, lastKm, onSaved }: { data: FuelData; userId: n
   const estimate = data.current_price && amountNum > 0 && !liters
     ? tu("fuel.estimate", { liters: (amountNum / data.current_price).toLocaleString(lang, { maximumFractionDigits: 1 }), price: data.current_price.toLocaleString(lang, { minimumFractionDigits: 3 }) })
     : null;
+
+  // Tank check: remaining range before filling + liters added, against the 35 L tank.
+  const litersNum = liters ? Number(liters.replace(",", ".")) : data.current_price && amountNum > 0 ? amountNum / data.current_price : 0;
+  const rangeNum = range === "" ? NaN : Number(range.replace(",", "."));
+  const est = Number.isFinite(rangeNum) && rangeNum >= 0 && litersNum > 0
+    ? estimateTank(rangeNum, litersNum, data.stats.avg_l_per_100km) : null;
+  const verdict = est?.verdict;
+  useEffect(() => {
+    if (verdict && !fullTouched) setFull(verdict === "full" || verdict === "over");
+  }, [verdict, fullTouched]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -193,9 +207,16 @@ function FuelForm({ data, userId, lastKm, onSaved }: { data: FuelData; userId: n
         </label>
       </div>
 
+      <label className="field">
+        <span>{tu("tank.range")}</span>
+        <input type="number" inputMode="numeric" min={0} step={1} placeholder="0" value={range} onChange={(e) => setRange(e.target.value)} />
+        <small>{tu("tank.rangeHint")}</small>
+      </label>
+      {est && <TankGauge est={est} />}
+
       <div className="field">
         <span>{tu("fuel.tank")}</span>
-        <Choice label={tu("fuel.tank")} value={full ? "full" : "partial"} onChange={(v) => setFull(v === "full")}
+        <Choice label={tu("fuel.tank")} value={full ? "full" : "partial"} onChange={(v) => { setFullTouched(true); setFull(v === "full"); }}
           options={[{ value: "full", label: tu("fuel.full") }, { value: "partial", label: tu("fuel.partial") }]} />
       </div>
 

@@ -60,6 +60,16 @@
     "exportHint": "Pleins et entretiens, s'ouvre dans Excel",
     "account": "Compte"
   },
+  "tank": {
+    "range": "Autonomie affichée avant le plein (km)",
+    "rangeHint": "Les km restants affichés par la voiture, avant de faire le plein. Facultatif : permet de vérifier le réservoir.",
+    "sum": "{{before}} L + {{added}} L = {{after}} L",
+    "full": "Réservoir plein : « Plein complet » coché pour vous",
+    "partial": "Pas plein : « Partiel » choisi pour vous",
+    "over": "Plus que ce que le réservoir de 35 L peut contenir. Vérifiez l'autonomie ou le montant.",
+    "bar": "Chaque barre = {{liters}} L (réservoir {{total}} L). Une estimation : l'autonomie de la voiture est elle-même approximative.",
+    "summary": "Réservoir : {{before}} L avant, {{added}} L ajoutés, {{after}} L après"
+  },
   "install": {
     "title": "Installer l'application",
     "why": "S'ouvre en plein écran depuis l'écran d'accueil, comme une vraie application.",
