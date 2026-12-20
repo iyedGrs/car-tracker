@@ -1,11 +1,13 @@
 import { Hono } from "hono";
 import { verifyAccessJwt } from "./access";
+import { maintenance } from "./maintenance";
 import { parseCarInput, parseLanguage } from "./validate";
 import { fuelRoutes } from "./fuel";
 import type { Car, User } from "../shared/types";
 
 interface Env {
   DB: D1Database;
+  RECEIPTS: R2Bucket;
   ALLOWED_EMAILS: string;
   ACCESS_TEAM_DOMAIN: string;
   ACCESS_AUD: string;
@@ -69,6 +71,7 @@ app.put("/api/car", async (c) => {
   return c.json({ ok: true });
 });
 
+app.route("/api/maintenance", maintenance);
 app.route("/api/fuel", fuelRoutes);
 
 export default app;

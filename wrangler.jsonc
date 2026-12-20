@@ -16,6 +16,10 @@
       "migrations_dir": "migrations"
     }
   ],
+  "r2_buckets": [
+    // Receipt photos. Create it with `npx wrangler r2 bucket create car-tracker-receipts`
+    { "binding": "RECEIPTS", "bucket_name": "car-tracker-receipts" }
+  ],
   "vars": {
     // Comma-separated emails allowed to use the app (the two users)
     "ALLOWED_EMAILS": "",
