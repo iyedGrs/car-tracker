@@ -14,6 +14,7 @@ npm run dev
 Other scripts: `npm test`, `npm run typecheck`, `npm run build`.
 
 ## Deploy (needs the owner's Cloudflare account, not done yet)
+0. `npx wrangler r2 bucket create car-tracker-receipts` (receipt photos, binding `RECEIPTS`).
 1. `npx wrangler d1 create car-tracker`, put the id in `wrangler.jsonc`, then `npm run db:migrate:remote`.
 2. Set `ALLOWED_EMAILS` in `wrangler.jsonc` (the two users).
 3. `npm run deploy`.
@@ -22,3 +23,10 @@ Other scripts: `npm test`, `npm run typecheck`, `npm run build`.
 ## Build plan
 1. Skeleton and sign-in, car profile, FR/EN (this step)
 2. Fuel log  3. Maintenance book and reminders  4. Dashboard, sharing details, CSV export
+
+## Maintenance book and reminders (step 3)
+- API under `/api/maintenance` (`src/worker/maintenance.ts`): services with items and a receipt photo (R2, max 5 MB), item types with editable intervals, odometer readings, paperwork deadlines, and `GET /reminders`.
+- No manual numbers are shipped: every interval starts empty and is filled in the app (Intervals tab). A reminder is due at whichever comes first, the km or the date. The date for a km limit is estimated from the average km per week (odometer readings, services and fill-ups, at least 7 days apart).
+- Statuses: OK, due soon (30 days, or under 10% of the km interval left), overdue, unknown (never recorded or no interval). Paperwork is due soon 30 days before.
+- The first service is not recorded as done: the oil, oil filter, air filter and spark plug items show as planned until a service is added.
+- Translations are in `src/app/i18n/maintenance.{fr,en}.json` (own namespace).

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "./api";
 import { CarProfile } from "./CarProfile";
+import { Maintenance } from "./maintenance/Maintenance";
 import { LANGUAGES } from "./i18n";
 import type { Language, User } from "../shared/types";
 
@@ -57,6 +58,7 @@ export function App() {
       </header>
       <p className="muted">{t("auth.signedInAs", { email: user.email })}</p>
       <CarProfile />
+      <Maintenance />
     </main>
   );
 }
