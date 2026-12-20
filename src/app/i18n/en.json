@@ -1,10 +1,66 @@
 {
-  "app": { "title": "KUV100 tracker", "loading": "Loading…", "error": "Something went wrong.", "retry": "Retry" },
-  "auth": { "forbidden": "This email does not have access to the app.", "signedInAs": "Signed in as {{email}}" },
-  "car": {
-    "title": "My car", "model": "Model", "year": "Year", "plate": "Plate",
-    "purchaseDate": "Purchase date", "km": "Current mileage (km)", "fuel": "Fuel",
-    "fuelSansPlomb": "Unleaded petrol (sans plomb)", "save": "Save", "saved": "Saved", "invalid": "Invalid values."
+  "app": {
+    "title": "KUV100 tracker",
+    "loading": "Loading…",
+    "error": "Something went wrong.",
+    "retry": "Retry"
   },
-  "settings": { "title": "Settings", "language": "Language", "name": "Display name" }
+  "auth": {
+    "forbidden": "This email does not have access to the app.",
+    "signedInAs": "Signed in as {{email}}"
+  },
+  "car": {
+    "title": "My car",
+    "model": "Model",
+    "year": "Year",
+    "plate": "Plate",
+    "purchaseDate": "Purchase date",
+    "km": "Current mileage (km)",
+    "fuel": "Fuel",
+    "fuelSansPlomb": "Unleaded petrol (sans plomb)",
+    "save": "Save",
+    "saved": "Saved",
+    "invalid": "Invalid values."
+  },
+  "fuel": {
+    "title": "Fuel log",
+    "add": "Add a fill-up",
+    "date": "Date and time",
+    "odometer": "Odometer (km)",
+    "amount": "Amount paid (DT)",
+    "fullTank": "Full tank",
+    "station": "Station (optional)",
+    "liters": "Exact liters (optional)",
+    "paidBy": "Paid by",
+    "save": "Save fill-up",
+    "saved": "Fill-up saved",
+    "invalid": "Check the values.",
+    "price": "Current price: {{price}} DT/L",
+    "empty": "No fill-up yet.",
+    "delete": "Delete",
+    "confirmDelete": "Delete this fill-up?",
+    "partial": "partial",
+    "addedBy": "added by {{name}}",
+    "estimated": "estimated",
+    "stats": {
+      "title": "Consumption",
+      "avg": "Average",
+      "last": "Last tank",
+      "costKm": "Cost per km",
+      "unit": "L/100 km",
+      "needTwo": "Log two full tanks to see consumption.",
+      "baseline": "Baseline {{value}} L/100 km",
+      "better": "{{pct}}% better than baseline",
+      "worse": "{{pct}}% worse than baseline",
+      "same": "Same as baseline"
+    },
+    "monthly": "Monthly spend",
+    "history": "History",
+    "lPerFill": "{{liters}} L"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "name": "Display name"
+  }
 }
