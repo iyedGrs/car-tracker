@@ -1,10 +1,66 @@
 {
-  "app": { "title": "Suivi KUV100", "loading": "Chargement…", "error": "Une erreur est survenue.", "retry": "Réessayer" },
-  "auth": { "forbidden": "Cet email n'a pas accès à l'application.", "signedInAs": "Connecté : {{email}}" },
-  "car": {
-    "title": "Ma voiture", "model": "Modèle", "year": "Année", "plate": "Immatriculation",
-    "purchaseDate": "Date d'achat", "km": "Kilométrage actuel (km)", "fuel": "Carburant",
-    "fuelSansPlomb": "Essence sans plomb", "save": "Enregistrer", "saved": "Enregistré", "invalid": "Valeurs invalides."
+  "app": {
+    "title": "Suivi KUV100",
+    "loading": "Chargement…",
+    "error": "Une erreur est survenue.",
+    "retry": "Réessayer"
   },
-  "settings": { "title": "Réglages", "language": "Langue", "name": "Prénom affiché" }
+  "auth": {
+    "forbidden": "Cet email n'a pas accès à l'application.",
+    "signedInAs": "Connecté : {{email}}"
+  },
+  "car": {
+    "title": "Ma voiture",
+    "model": "Modèle",
+    "year": "Année",
+    "plate": "Immatriculation",
+    "purchaseDate": "Date d'achat",
+    "km": "Kilométrage actuel (km)",
+    "fuel": "Carburant",
+    "fuelSansPlomb": "Essence sans plomb",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "invalid": "Valeurs invalides."
+  },
+  "fuel": {
+    "title": "Carburant",
+    "add": "Ajouter un plein",
+    "date": "Date et heure",
+    "odometer": "Compteur (km)",
+    "amount": "Montant payé (DT)",
+    "fullTank": "Plein complet",
+    "station": "Station (facultatif)",
+    "liters": "Litres exacts (facultatif)",
+    "paidBy": "Payé par",
+    "save": "Enregistrer le plein",
+    "saved": "Plein enregistré",
+    "invalid": "Vérifiez les valeurs.",
+    "price": "Prix actuel : {{price}} DT/L",
+    "empty": "Aucun plein pour l'instant.",
+    "delete": "Supprimer",
+    "confirmDelete": "Supprimer ce plein ?",
+    "partial": "partiel",
+    "addedBy": "ajouté par {{name}}",
+    "estimated": "estimé",
+    "stats": {
+      "title": "Consommation",
+      "avg": "Moyenne",
+      "last": "Dernier réservoir",
+      "costKm": "Coût au km",
+      "unit": "L/100 km",
+      "needTwo": "Enregistrez deux pleins complets pour voir la consommation.",
+      "baseline": "Référence {{value}} L/100 km",
+      "better": "{{pct}} % mieux que la référence",
+      "worse": "{{pct}} % pire que la référence",
+      "same": "Identique à la référence"
+    },
+    "monthly": "Dépense mensuelle",
+    "history": "Historique",
+    "lPerFill": "{{liters}} L"
+  },
+  "settings": {
+    "title": "Réglages",
+    "language": "Langue",
+    "name": "Prénom affiché"
+  }
 }

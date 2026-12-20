@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { verifyAccessJwt } from "./access";
 import { parseCarInput, parseLanguage } from "./validate";
+import { fuelRoutes } from "./fuel";
 import type { Car, User } from "../shared/types";
 
 interface Env {
@@ -67,5 +68,7 @@ app.put("/api/car", async (c) => {
   if (!res.meta.changes) return c.json({ error: "not_found" }, 404);
   return c.json({ ok: true });
 });
+
+app.route("/api/fuel", fuelRoutes);
 
 export default app;
