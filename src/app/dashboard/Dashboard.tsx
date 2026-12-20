@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "../api";
 import { fmtDt, fmtKm } from "../maintenance/format";
 import { KmSheet } from "../maintenance/KmSheet";
+import { GuideSheet } from "../ui/Guide";
 import { Icon } from "../ui/Icon";
 import { useNav } from "../ui/nav";
 import type { DashboardData, DueItem } from "../../shared/dashboard";
@@ -23,6 +24,7 @@ export function Dashboard() {
   const [car, setCar] = useState<Car | null>(null);
   const [failed, setFailed] = useState(false);
   const [kmOpen, setKmOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const load = useCallback(() => {
     setFailed(false);
@@ -57,7 +59,9 @@ export function Dashboard() {
       <header className="page-head">
         <p className="eyebrow">{tu("hello", { name: nav.me.name })}</p>
         <h1>{car?.model ?? t("title")}{car?.plate && <span className="plate">{car.plate}</span>}</h1>
+        <button type="button" className="btn btn-ghost" onClick={() => setGuideOpen(true)}><Icon name="help" size={16} /> {tu("more.guide")}</button>
       </header>
+      <GuideSheet open={guideOpen} onClose={() => setGuideOpen(false)} />
 
       <section className="hero">
         <div>

@@ -6,7 +6,7 @@ import type { User } from "../shared/types";
 
 interface Env {
   DB: D1Database;
-  RECEIPTS: R2Bucket;
+  RECEIPTS: KVNamespace;
 }
 
 const RECEIPT_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic"];
@@ -156,7 +156,7 @@ maintenance.delete("/services/:id", async (c) => {
   return c.json({ ok: true });
 });
 
-// ---- Receipt photo (R2) ----
+// ---- Receipt photo (Workers KV) ----
 maintenance.put("/services/:id/receipt", async (c) => {
   const id = idParam(c.req.param("id"));
   if (id === null || !(await c.env.DB.prepare("SELECT 1 FROM services WHERE id = ?").bind(id).first())) return c.json({ error: "not_found" }, 404);
@@ -167,7 +167,7 @@ maintenance.put("/services/:id/receipt", async (c) => {
   const body = await c.req.arrayBuffer();
   if (body.byteLength === 0) return c.json({ error: "invalid" }, 400);
   if (body.byteLength > RECEIPT_MAX_BYTES) return c.json({ error: "too_large" }, 413);
-  await c.env.RECEIPTS.put(receiptKey(id), body, { httpMetadata: { contentType: type } });
+  await c.env.RECEIPTS.put(receiptKey(id), body);
   await c.env.DB.prepare("UPDATE services SET receipt_type = ? WHERE id = ?").bind(type, id).run();
   return c.json({ ok: true });
 });
@@ -175,9 +175,9 @@ maintenance.put("/services/:id/receipt", async (c) => {
 maintenance.get("/services/:id/receipt", async (c) => {
   const id = idParam(c.req.param("id"));
   const row = id === null ? null : await c.env.DB.prepare("SELECT receipt_type FROM services WHERE id = ?").bind(id).first<{ receipt_type: string | null }>();
-  const obj = row?.receipt_type && id !== null ? await c.env.RECEIPTS.get(receiptKey(id)) : null;
+  const obj = row?.receipt_type && id !== null ? await c.env.RECEIPTS.get(receiptKey(id), "arrayBuffer") : null;
   if (!obj) return c.json({ error: "not_found" }, 404);
-  return new Response(obj.body, { headers: { "Content-Type": row?.receipt_type ?? "application/octet-stream", "Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff" } });
+  return new Response(obj, { headers: { "Content-Type": row?.receipt_type ?? "application/octet-stream", "Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff" } });
 });
 
 maintenance.delete("/services/:id/receipt", async (c) => {

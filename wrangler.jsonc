@@ -11,20 +11,19 @@
     {
       "binding": "DB",
       "database_name": "car-tracker",
-      // Replace with the id printed by `wrangler d1 create car-tracker`
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "07933bbe-cee2-4e86-9e9f-25f74e74dda4",
       "migrations_dir": "migrations"
     }
   ],
-  "r2_buckets": [
-    // Receipt photos. Create it with `npx wrangler r2 bucket create car-tracker-receipts`
-    { "binding": "RECEIPTS", "bucket_name": "car-tracker-receipts" }
+  "kv_namespaces": [
+    // Receipt photos (Workers KV, free, no card). Created with `npx wrangler kv namespace create RECEIPTS`
+    { "binding": "RECEIPTS", "id": "c6cc44004d7a4747af384e718508ba46" }
   ],
   "vars": {
     // Comma-separated emails allowed to use the app (the two users)
-    "ALLOWED_EMAILS": "",
+    "ALLOWED_EMAILS": "testiyed1@gmail.com,ilefgrassi6@gmail.com",
     // Cloudflare Access: team domain, e.g. myteam.cloudflareaccess.com, and the application AUD tag
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    "ACCESS_TEAM_DOMAIN": "old-firefly-901d.cloudflareaccess.com",
+    "ACCESS_AUD": "4da8baae8624f923c56b3590fd8ea0e00e1f07d1717f34310d315588d845ffc2"
   }
 }

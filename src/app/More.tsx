@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { GuideSheet } from "./ui/Guide";
 import { CarProfile } from "./CarProfile";
 import { LANGUAGES } from "./i18n";
 import { Icon } from "./ui/Icon";
@@ -13,10 +15,20 @@ export function More({ user, onLanguage }: { user: User; onLanguage: (l: Languag
   const { t: tu } = useTranslation("ui");
   const { t: td } = useTranslation("dashboard");
   const inst = useInstall();
+  const [guideOpen, setGuideOpen] = useState(false);
 
   return (
     <>
       <header className="page-head"><h1>{tu("nav.more")}</h1></header>
+
+      <section className="block card-block">
+        <button type="button" className="link-row" onClick={() => setGuideOpen(true)}>
+          <span className="quick-ico"><Icon name="help" /></span>
+          <span className="row-main"><strong>{tu("more.guide")}</strong><span className="muted small">{tu("more.guideHint")}</span></span>
+          <Icon name="chevron" size={18} />
+        </button>
+      </section>
+      <GuideSheet open={guideOpen} onClose={() => setGuideOpen(false)} />
 
       {!inst.installed && (
         <section className="block card-block install">
@@ -55,6 +67,11 @@ export function More({ user, onLanguage }: { user: User; onLanguage: (l: Languag
       <section className="block card-block">
         <h2><Icon name="user" /> {tu("more.account")}</h2>
         <p className="muted">{t("auth.signedInAs", { email: user.email })}</p>
+        <a className="link-row danger" href="/cdn-cgi/access/logout">
+          <span className="quick-ico"><Icon name="logout" /></span>
+          <span className="row-main"><strong>{tu("more.logout")}</strong><span className="muted small">{tu("more.logoutHint")}</span></span>
+          <Icon name="chevron" size={18} />
+        </a>
       </section>
     </>
   );
