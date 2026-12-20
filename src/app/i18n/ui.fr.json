@@ -1,5 +1,10 @@
 {
-  "nav": { "home": "Accueil", "fuel": "Carburant", "care": "Entretien", "more": "Plus" },
+  "nav": {
+    "home": "Accueil",
+    "fuel": "Carburant",
+    "care": "Entretien",
+    "more": "Plus"
+  },
   "close": "Fermer",
   "hello": "Bonjour {{name}}",
   "odometer": "Compteur",
@@ -54,5 +59,14 @@
     "data": "Vos données",
     "exportHint": "Pleins et entretiens, s'ouvre dans Excel",
     "account": "Compte"
+  },
+  "install": {
+    "title": "Installer l'application",
+    "why": "S'ouvre en plein écran depuis l'écran d'accueil, comme une vraie application.",
+    "button": "Installer",
+    "android1": "Touchez le menu ⋮ du navigateur (en haut à droite dans Chrome, en bas à droite dans Brave).",
+    "android2": "Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil », puis « Installer ».",
+    "ios1": "Dans Safari, touchez le bouton Partager.",
+    "ios2": "Choisissez « Sur l'écran d'accueil »."
   }
 }

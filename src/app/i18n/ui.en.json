@@ -1,5 +1,10 @@
 {
-  "nav": { "home": "Home", "fuel": "Fuel", "care": "Care", "more": "More" },
+  "nav": {
+    "home": "Home",
+    "fuel": "Fuel",
+    "care": "Care",
+    "more": "More"
+  },
   "close": "Close",
   "hello": "Hi {{name}}",
   "odometer": "Odometer",
@@ -54,5 +59,14 @@
     "data": "Your data",
     "exportHint": "Fill-ups and services, opens in Excel",
     "account": "Account"
+  },
+  "install": {
+    "title": "Install the app",
+    "why": "Opens full screen from your home screen, like a normal app.",
+    "button": "Install",
+    "android1": "Tap the browser menu ⋮ (top right in Chrome, bottom right in Brave).",
+    "android2": "Choose \"Install app\" or \"Add to Home screen\", then \"Install\".",
+    "ios1": "In Safari, tap the Share button.",
+    "ios2": "Choose \"Add to Home Screen\"."
   }
 }

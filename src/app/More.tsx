@@ -3,6 +3,7 @@ import { CarProfile } from "./CarProfile";
 import { LANGUAGES } from "./i18n";
 import { Icon } from "./ui/Icon";
 import { Choice } from "./ui/Sheet";
+import { isIos, useInstall } from "./ui/install";
 import type { Language, User } from "../shared/types";
 
 const LANGUAGE_NAMES: Record<Language, string> = { fr: "Français", en: "English" };
@@ -11,10 +12,25 @@ export function More({ user, onLanguage }: { user: User; onLanguage: (l: Languag
   const { t } = useTranslation();
   const { t: tu } = useTranslation("ui");
   const { t: td } = useTranslation("dashboard");
+  const inst = useInstall();
 
   return (
     <>
       <header className="page-head"><h1>{tu("nav.more")}</h1></header>
+
+      {!inst.installed && (
+        <section className="block card-block install">
+          <h2><Icon name="download" /> {tu("install.title")}</h2>
+          <p className="muted">{tu("install.why")}</p>
+          {inst.canPrompt ? (
+            <button className="btn btn-block" onClick={() => void inst.install()}>{tu("install.button")}</button>
+          ) : (
+            <ol className="steps">
+              {(isIos() ? ["ios1", "ios2"] : ["android1", "android2"]).map((k) => <li key={k}>{tu(`install.${k}`)}</li>)}
+            </ol>
+          )}
+        </section>
+      )}
 
       <section className="block card-block">
         <h2><Icon name="car" /> {tu("more.car")}</h2>
