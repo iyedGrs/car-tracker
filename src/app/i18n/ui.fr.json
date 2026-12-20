@@ -1,0 +1,72 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "fuel": "Carburant",
+    "care": "Entretien",
+    "more": "Plus"
+  },
+  "close": "Fermer",
+  "hello": "Bonjour {{name}}",
+  "odometer": "Compteur",
+  "updateKm": "Mettre à jour",
+  "needsAttention": "À surveiller",
+  "allClear": "Tout est en ordre. Rien à prévoir.",
+  "seeAll": "Tout voir",
+  "addFuel": "Ajouter un plein",
+  "logService": "Noter un entretien",
+  "spending": "Dépenses",
+  "thisMonth": "Ce mois-ci",
+  "whoPaid": "Qui a payé ce mois-ci",
+  "pastMonths": "Mois précédents",
+  "nothingYet": "Aucune dépense ce mois-ci.",
+  "fuel": {
+    "last": "Dernier relevé : {{km}}",
+    "full": "Plein complet",
+    "partial": "Partiel",
+    "tank": "Réservoir",
+    "more": "Plus de détails",
+    "moreHint": "date, station, litres exacts",
+    "estimate": "≈ {{liters}} L à {{price}} DT/L",
+    "empty": "Aucun plein. Touchez + pour ajouter le premier.",
+    "trend": "vs référence",
+    "spentMonth": "{{amount}} ce mois-ci"
+  },
+  "care": {
+    "due": "À prévoir",
+    "history": "Historique",
+    "setup": "Réglages",
+    "unknown": "À vérifier, rien d'enregistré ({{count}})",
+    "allGood": "Tout va bien ({{count}})",
+    "paperwork": "Papiers",
+    "intervals": "Intervalles d'entretien",
+    "addDeadline": "Ajouter une échéance",
+    "editDeadline": "Modifier l'échéance",
+    "every": "Tous les {{what}}",
+    "months_one": "{{count}} mois",
+    "months_other": "{{count}} mois",
+    "noInterval": "Aucun intervalle",
+    "paused": "Non suivi",
+    "noDeadlines": "Aucune échéance pour l'instant."
+  },
+  "km": {
+    "title": "Mettre à jour le kilométrage",
+    "hint": "Lisez-le sur le tableau de bord. Actuel : {{km}}",
+    "label": "Compteur (km)"
+  },
+  "more": {
+    "car": "La voiture",
+    "language": "Langue",
+    "data": "Vos données",
+    "exportHint": "Pleins et entretiens, s'ouvre dans Excel",
+    "account": "Compte"
+  },
+  "install": {
+    "title": "Installer l'application",
+    "why": "S'ouvre en plein écran depuis l'écran d'accueil, comme une vraie application.",
+    "button": "Installer",
+    "android1": "Touchez le menu ⋮ du navigateur (en haut à droite dans Chrome, en bas à droite dans Brave).",
+    "android2": "Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil », puis « Installer ».",
+    "ios1": "Dans Safari, touchez le bouton Partager.",
+    "ios2": "Choisissez « Sur l'écran d'accueil »."
+  }
+}

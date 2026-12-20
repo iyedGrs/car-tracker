@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type FuelData } from "./api";
+import { Icon } from "./ui/Icon";
+import { Choice, Sheet } from "./ui/Sheet";
+import { useNav } from "./ui/nav";
+import type { FuelFill } from "../shared/types";
 
 const nowLocal = () => {
   const d = new Date();
@@ -10,53 +14,38 @@ const nowLocal = () => {
 
 export function FuelLog({ userId }: { userId: number }) {
   const { t, i18n } = useTranslation();
+  const { t: tu } = useTranslation("ui");
+  const nav = useNav();
+  const lang = i18n.language;
   const [data, setData] = useState<FuelData | null>(null);
   const [failed, setFailed] = useState(false);
-  const [status, setStatus] = useState<"idle" | "saved" | "invalid">("idle");
-  const [busy, setBusy] = useState(false);
-  const [filledAt, setFilledAt] = useState(nowLocal);
-  const [odometer, setOdometer] = useState("");
-  const [amount, setAmount] = useState("");
-  const [full, setFull] = useState(true);
-  const [station, setStation] = useState("");
-  const [liters, setLiters] = useState("");
-  const [paidBy, setPaidBy] = useState<number>(userId);
+  const [adding, setAdding] = useState(false);
+  const [toast, setToast] = useState(false);
 
   const load = useCallback(() => {
     api.fuel().then((d) => { setData(d); setFailed(false); }, () => setFailed(true));
   }, []);
   useEffect(load, [load]);
 
-  if (failed) return <p role="alert">{t("app.error")}</p>;
-  if (!data) return <p>{t("app.loading")}</p>;
+  // Opened from the Home quick action.
+  useEffect(() => {
+    if (nav.intent === "add-fuel") { setAdding(true); nav.clearIntent(); }
+  }, [nav]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(false), 2500);
+    return () => clearTimeout(id);
+  }, [toast]);
+
+  if (failed) return <div className="center-state"><p role="alert">{t("app.error")}</p><button className="btn" onClick={load}>{t("app.retry")}</button></div>;
+  if (!data) return <div aria-busy="true"><div className="skel" style={{ height: "2.5rem", width: "50%", marginBottom: "1rem" }} /><div className="skel" style={{ height: "8rem", marginBottom: "1rem" }} /><div className="skel" style={{ height: "14rem" }} /></div>;
 
   const nameOf = (id: number) => data.users.find((u) => u.id === id)?.name ?? "?";
-  const num = (n: number, d = 2) => n.toLocaleString(i18n.language, { minimumFractionDigits: d, maximumFractionDigits: d });
+  const num = (n: number, d = 2) => n.toLocaleString(lang, { minimumFractionDigits: d, maximumFractionDigits: d });
+  const monthName = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString(lang, { timeZone: "UTC", month: "long", year: "numeric" });
   const { stats } = data;
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (busy) return;
-    setBusy(true);
-    try {
-      await api.addFuel({
-        filled_at: filledAt,
-        odometer_km: Number(odometer),
-        amount_dt: Number(amount.replace(",", ".")),
-        full_tank: full,
-        station: station.trim() || null,
-        liters: liters ? Number(liters.replace(",", ".")) : null,
-        paid_by: paidBy,
-      });
-      setStatus("saved");
-      setOdometer(""); setAmount(""); setStation(""); setLiters(""); setFull(true); setFilledAt(nowLocal());
-      load();
-    } catch {
-      setStatus("invalid");
-    } finally {
-      setBusy(false);
-    }
-  };
+  const trend = stats.trend_vs_baseline_pct;
 
   const remove = async (id: number) => {
     if (!window.confirm(t("fuel.confirmDelete"))) return;
@@ -64,97 +53,175 @@ export function FuelLog({ userId }: { userId: number }) {
     load();
   };
 
-  const trend = stats.trend_vs_baseline_pct;
-  const trendText = trend === null ? null
-    : Math.abs(trend) < 0.1 ? t("fuel.stats.same")
-    : trend < 0 ? t("fuel.stats.better", { pct: num(-trend, 1) })
-    : t("fuel.stats.worse", { pct: num(trend, 1) });
+  // History grouped by month, newest first, with the month total from the stats.
+  const groups = new Map<string, FuelFill[]>();
+  for (const f of data.fills) {
+    const m = f.filled_at.slice(0, 7);
+    groups.set(m, [...(groups.get(m) ?? []), f]);
+  }
+  const lastKm = data.fills.reduce((max, f) => Math.max(max, f.odometer_km), 0);
 
   return (
-    <section>
-      <h2>{t("fuel.title")}</h2>
+    <>
+      <header className="page-head">
+        <h1>{t("fuel.title")}</h1>
+        {data.current_price !== null && <p className="eyebrow">{t("fuel.price", { price: num(data.current_price, 3) })}</p>}
+      </header>
 
-      <form onSubmit={(e) => void submit(e)} onChange={() => setStatus("idle")}>
-        <h3>{t("fuel.add")}</h3>
-        {data.current_price !== null && <p className="muted">{t("fuel.price", { price: num(data.current_price, 3) })}</p>}
-        <label>{t("fuel.date")}
-          <input type="datetime-local" required value={filledAt} onChange={(e) => setFilledAt(e.target.value)} />
-        </label>
-        <label>{t("fuel.odometer")}
-          <input type="number" inputMode="numeric" min={0} step={1} required value={odometer} onChange={(e) => setOdometer(e.target.value)} />
-        </label>
-        <label>{t("fuel.amount")}
-          <input type="number" inputMode="decimal" min={0} step="0.001" required value={amount} onChange={(e) => setAmount(e.target.value)} />
-        </label>
-        <label className="check">
-          <input type="checkbox" checked={full} onChange={(e) => setFull(e.target.checked)} />
-          {t("fuel.fullTank")}
-        </label>
-        <label>{t("fuel.station")}
-          <input maxLength={60} value={station} onChange={(e) => setStation(e.target.value)} />
-        </label>
-        <label>{t("fuel.liters")}
-          <input type="number" inputMode="decimal" min={0} step="0.01" value={liters} onChange={(e) => setLiters(e.target.value)} />
-        </label>
-        <label>{t("fuel.paidBy")}
-          <select value={paidBy} onChange={(e) => setPaidBy(Number(e.target.value))}>
-            {data.users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-          </select>
-        </label>
-        <button type="submit" disabled={busy}>{t("fuel.save")}</button>
-        {status === "saved" && <p role="status">{t("fuel.saved")}</p>}
-        {status === "invalid" && <p role="alert">{t("fuel.invalid")}</p>}
-      </form>
-
-      <h3>{t("fuel.stats.title")}</h3>
-      {stats.avg_l_per_100km === null ? (
-        <p className="muted">{t("fuel.stats.needTwo")}</p>
-      ) : (
-        <div className="fuel-stats">
-          <div><strong>{num(stats.avg_l_per_100km)}</strong>{t("fuel.stats.avg")} ({t("fuel.stats.unit")})</div>
-          <div><strong>{stats.last_l_per_100km === null ? "–" : num(stats.last_l_per_100km)}</strong>{t("fuel.stats.last")}</div>
-          <div><strong>{stats.dt_per_km === null ? "–" : num(stats.dt_per_km, 3)}</strong>{t("fuel.stats.costKm")} (DT)</div>
-        </div>
-      )}
-      <p className="muted">
-        {t("fuel.stats.baseline", { value: num(stats.baseline_l_per_100km, 1) })}
-        {trendText && ` · ${trendText}`}
-      </p>
-
-      {stats.monthly.length > 0 && (
-        <>
-          <h3>{t("fuel.monthly")}</h3>
-          <ul className="fuel-list">
-            {stats.monthly.map((m) => (
-              <li key={m.month}><span>{m.month}</span><strong>{num(m.amount_dt, 3)} DT</strong></li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      <h3>{t("fuel.history")}</h3>
-      {data.fills.length === 0 ? <p className="muted">{t("fuel.empty")}</p> : (
-        <ul className="fuel-list">
-          {data.fills.map((f) => (
-            <li key={f.id}>
-              <span>
-                {new Date(f.filled_at).toLocaleDateString(i18n.language)} · {num(f.odometer_km, 0)} km
-                {!f.full_tank && ` (${t("fuel.partial")})`}
-                <br />
-                <span className="muted">
-                  {t("fuel.lPerFill", { liters: num(f.liters) })}{!f.liters_exact && ` (${t("fuel.estimated")})`}
-                  {f.station && ` · ${f.station}`} · {t("fuel.paidBy")} {nameOf(f.paid_by)}
-                  {f.added_by !== f.paid_by && ` · ${t("fuel.addedBy", { name: nameOf(f.added_by) })}`}
+      <section className="stat-card">
+        {stats.avg_l_per_100km === null ? (
+          <p className="muted">{t("fuel.stats.needTwo")}</p>
+        ) : (
+          <>
+            <div className="stat-main">
+              <span className="tile-label">{t("fuel.stats.avg")}</span>
+              <strong>{num(stats.avg_l_per_100km, 1)} <small>{t("fuel.stats.unit")}</small></strong>
+              {trend !== null && (
+                <span className={`pill ${Math.abs(trend) < 0.1 ? "" : trend < 0 ? "good" : "bad"}`}>
+                  {Math.abs(trend) < 0.1 ? t("fuel.stats.same") : `${trend < 0 ? "↓" : "↑"} ${num(Math.abs(trend), 1)} % ${tu("fuel.trend")}`}
                 </span>
-              </span>
-              <span>
-                <strong>{num(f.amount_dt, 3)} DT</strong><br />
-                <button type="button" className="link" onClick={() => void remove(f.id)}>{t("fuel.delete")}</button>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+              )}
+            </div>
+            <div className="stat-side">
+              <div><span className="tile-label">{t("fuel.stats.last")}</span><strong>{stats.last_l_per_100km === null ? "–" : num(stats.last_l_per_100km, 1)}</strong></div>
+              <div><span className="tile-label">{t("fuel.stats.costKm")}</span><strong>{stats.dt_per_km === null ? "–" : `${num(stats.dt_per_km, 3)} DT`}</strong></div>
+            </div>
+          </>
+        )}
+      </section>
+
+      <section className="block">
+        <h2>{t("fuel.history")}</h2>
+        {data.fills.length === 0 ? (
+          <div className="empty"><Icon name="fuel" size={28} /><p>{tu("fuel.empty")}</p></div>
+        ) : (
+          [...groups.entries()].map(([m, fills]) => {
+            const total = stats.monthly.find((x) => x.month === m)?.amount_dt ?? fills.reduce((s, f) => s + f.amount_dt, 0);
+            return (
+              <div key={m} className="group">
+                <div className="group-head"><span>{monthName(m)}</span><span>{num(total, 3)} DT</span></div>
+                <ul className="list">
+                  {fills.map((f) => (
+                    <li key={f.id} className="row">
+                      <div className="row-main">
+                        <strong>
+                          {new Date(f.filled_at).toLocaleDateString(lang, { day: "numeric", month: "short" })} · {num(f.odometer_km, 0)} km
+                          {!f.full_tank && <span className="tag">{t("fuel.partial")}</span>}
+                        </strong>
+                        <span className="muted">
+                          {t("fuel.lPerFill", { liters: num(f.liters) })}{!f.liters_exact && ` (${t("fuel.estimated")})`}
+                          {f.station && ` · ${f.station}`} · {nameOf(f.paid_by)}
+                        </span>
+                      </div>
+                      <strong className="amount">{num(f.amount_dt, 3)}<small> DT</small></strong>
+                      <button type="button" className="icon-btn subtle" aria-label={t("fuel.delete")} onClick={() => void remove(f.id)}><Icon name="trash" size={18} /></button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })
+        )}
+      </section>
+
+      <button className="fab" onClick={() => setAdding(true)}><Icon name="plus" size={22} /><span>{tu("addFuel")}</span></button>
+
+      <Sheet open={adding} onClose={() => setAdding(false)} title={t("fuel.add")}>
+        <FuelForm data={data} userId={userId} lastKm={lastKm} onSaved={() => { setAdding(false); setToast(true); load(); }} />
+      </Sheet>
+      {toast && <div className="toast" role="status"><Icon name="check" size={18} /> {t("fuel.saved")}</div>}
+    </>
+  );
+}
+
+function FuelForm({ data, userId, lastKm, onSaved }: { data: FuelData; userId: number; lastKm: number; onSaved: () => void }) {
+  const { t, i18n } = useTranslation();
+  const { t: tu } = useTranslation("ui");
+  const lang = i18n.language;
+  const [filledAt, setFilledAt] = useState(nowLocal);
+  const [odometer, setOdometer] = useState("");
+  const [amount, setAmount] = useState("");
+  const [full, setFull] = useState(true);
+  const [station, setStation] = useState("");
+  const [liters, setLiters] = useState("");
+  const [paidBy, setPaidBy] = useState<number>(userId);
+  const [busy, setBusy] = useState(false);
+  const [invalid, setInvalid] = useState(false);
+
+  const amountNum = Number(amount.replace(",", "."));
+  const estimate = data.current_price && amountNum > 0 && !liters
+    ? tu("fuel.estimate", { liters: (amountNum / data.current_price).toLocaleString(lang, { maximumFractionDigits: 1 }), price: data.current_price.toLocaleString(lang, { minimumFractionDigits: 3 }) })
+    : null;
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setInvalid(false);
+    try {
+      await api.addFuel({
+        filled_at: filledAt,
+        odometer_km: Number(odometer),
+        amount_dt: amountNum,
+        full_tank: full,
+        station: station.trim() || null,
+        liters: liters ? Number(liters.replace(",", ".")) : null,
+        paid_by: paidBy,
+      });
+      onSaved();
+    } catch {
+      setInvalid(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form className="form" onSubmit={(e) => void submit(e)}>
+      <div className="field-pair">
+        <label className="field">
+          <span>{t("fuel.amount")}</span>
+          <input className="big-input" autoFocus type="number" inputMode="decimal" min={0} step="0.001" required placeholder="0.000"
+            value={amount} onChange={(e) => setAmount(e.target.value)} />
+          {estimate && <small>{estimate}</small>}
+        </label>
+        <label className="field">
+          <span>{t("fuel.odometer")}</span>
+          <input className="big-input" type="number" inputMode="numeric" min={0} step={1} required placeholder={lastKm ? String(lastKm) : "0"}
+            value={odometer} onChange={(e) => setOdometer(e.target.value)} />
+          {lastKm > 0 && <small>{tu("fuel.last", { km: `${lastKm.toLocaleString(lang)} km` })}</small>}
+        </label>
+      </div>
+
+      <div className="field">
+        <span>{tu("fuel.tank")}</span>
+        <Choice label={tu("fuel.tank")} value={full ? "full" : "partial"} onChange={(v) => setFull(v === "full")}
+          options={[{ value: "full", label: tu("fuel.full") }, { value: "partial", label: tu("fuel.partial") }]} />
+      </div>
+
+      <div className="field">
+        <span>{t("fuel.paidBy")}</span>
+        <Choice label={t("fuel.paidBy")} value={paidBy} onChange={setPaidBy}
+          options={data.users.map((u) => ({ value: u.id, label: u.name }))} />
+      </div>
+
+      <details className="disclosure">
+        <summary>{tu("fuel.more")} <span className="muted">· {tu("fuel.moreHint")}</span></summary>
+        <div className="form">
+          <label className="field"><span>{t("fuel.date")}</span>
+            <input type="datetime-local" required value={filledAt} onChange={(e) => setFilledAt(e.target.value)} />
+          </label>
+          <label className="field"><span>{t("fuel.station")}</span>
+            <input maxLength={60} value={station} onChange={(e) => setStation(e.target.value)} />
+          </label>
+          <label className="field"><span>{t("fuel.liters")}</span>
+            <input type="number" inputMode="decimal" min={0} step="0.01" value={liters} onChange={(e) => setLiters(e.target.value)} />
+          </label>
+        </div>
+      </details>
+
+      {invalid && <p role="alert" className="error">{t("fuel.invalid")}</p>}
+      <button className="btn btn-block" type="submit" disabled={busy}>{t("fuel.save")}</button>
+    </form>
   );
 }
