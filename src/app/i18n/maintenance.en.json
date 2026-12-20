@@ -27,7 +27,7 @@
   "unknown": {
     "planned": "No service recorded yet. First service planned {{date}}.",
     "check_soon": "No service recorded yet. Check it soon.",
-    "no_interval": "Set an interval in the intervals tab to get reminders.",
+    "no_interval": "Set an interval in Care › Setup to get reminders.",
     "planned_nodate": "No service recorded yet. First service is planned."
   },
   "lastDone": "Last done {{date}} at {{km}}",

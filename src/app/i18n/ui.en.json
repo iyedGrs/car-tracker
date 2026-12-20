@@ -1,0 +1,58 @@
+{
+  "nav": { "home": "Home", "fuel": "Fuel", "care": "Care", "more": "More" },
+  "close": "Close",
+  "hello": "Hi {{name}}",
+  "odometer": "Odometer",
+  "updateKm": "Update km",
+  "needsAttention": "Needs attention",
+  "allClear": "All clear. Nothing due soon.",
+  "seeAll": "See all",
+  "addFuel": "Add fill-up",
+  "logService": "Log service",
+  "spending": "Spending",
+  "thisMonth": "This month",
+  "whoPaid": "Who paid this month",
+  "pastMonths": "Past months",
+  "nothingYet": "Nothing spent yet this month.",
+  "fuel": {
+    "last": "Last reading: {{km}}",
+    "full": "Full tank",
+    "partial": "Partial",
+    "tank": "Tank",
+    "more": "More details",
+    "moreHint": "date, station, exact liters",
+    "estimate": "≈ {{liters}} L at {{price}} DT/L",
+    "empty": "No fill-ups yet. Tap + to add your first one.",
+    "trend": "vs baseline",
+    "spentMonth": "{{amount}} this month"
+  },
+  "care": {
+    "due": "Due",
+    "history": "History",
+    "setup": "Setup",
+    "unknown": "To check, nothing recorded yet ({{count}})",
+    "allGood": "All good ({{count}})",
+    "paperwork": "Paperwork",
+    "intervals": "Service intervals",
+    "addDeadline": "Add deadline",
+    "editDeadline": "Edit deadline",
+    "every": "Every {{what}}",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months",
+    "noInterval": "No interval set",
+    "paused": "Not tracked",
+    "noDeadlines": "No paperwork deadlines yet."
+  },
+  "km": {
+    "title": "Update mileage",
+    "hint": "Read it from the car's dashboard. Current: {{km}}",
+    "label": "Odometer (km)"
+  },
+  "more": {
+    "car": "Car details",
+    "language": "Language",
+    "data": "Your data",
+    "exportHint": "Fill-ups and services, opens in Excel",
+    "account": "Account"
+  }
+}

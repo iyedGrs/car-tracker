@@ -27,7 +27,7 @@
   "unknown": {
     "planned": "Aucun entretien enregistré. Premier entretien prévu {{date}}.",
     "check_soon": "Aucun entretien enregistré. À vérifier bientôt.",
-    "no_interval": "Renseignez un intervalle dans l'onglet intervalles pour avoir des rappels.",
+    "no_interval": "Renseignez un intervalle dans Entretien › Réglages pour avoir des rappels.",
     "planned_nodate": "Aucun entretien enregistré. Premier entretien prévu."
   },
   "lastDone": "Dernier entretien le {{date}} à {{km}}",

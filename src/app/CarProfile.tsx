@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
+import { Icon } from "./ui/Icon";
 import type { Car } from "../shared/types";
 
 export function CarProfile() {
@@ -12,7 +13,7 @@ export function CarProfile() {
     api.car().then(setCar, () => setStatus("error"));
   }, []);
 
-  if (!car) return status === "error" ? <p role="alert">{t("app.error")}</p> : <p>{t("app.loading")}</p>;
+  if (!car) return status === "error" ? <p role="alert" className="error">{t("app.error")}</p> : <div className="skel" style={{ height: "12rem" }} aria-busy="true" />;
 
   const set = <K extends keyof Car>(key: K, value: Car[K]) => {
     setStatus("idle");
@@ -36,31 +37,34 @@ export function CarProfile() {
   };
 
   return (
-    <form onSubmit={(e) => void submit(e)}>
-      <h2>{t("car.title")}</h2>
-      <label>{t("car.model")}
-        <input required value={car.model} onChange={(e) => set("model", e.target.value)} />
-      </label>
-      <label>{t("car.fuel")}
-        <input value={t("car.fuelSansPlomb")} disabled />
-      </label>
-      <label>{t("car.year")}
-        <input type="number" inputMode="numeric" value={car.year ?? ""}
-          onChange={(e) => set("year", e.target.value ? Number(e.target.value) : null)} />
-      </label>
-      <label>{t("car.plate")}
-        <input value={car.plate ?? ""} onChange={(e) => set("plate", e.target.value || null)} />
-      </label>
-      <label>{t("car.purchaseDate")}
-        <input type="date" value={car.purchase_date ?? ""} onChange={(e) => set("purchase_date", e.target.value || null)} />
-      </label>
-      <label>{t("car.km")}
+    <form className="form" onSubmit={(e) => void submit(e)}>
+      <div className="field-pair">
+        <label className="field"><span>{t("car.model")}</span>
+          <input required value={car.model} onChange={(e) => set("model", e.target.value)} />
+        </label>
+        <label className="field"><span>{t("car.plate")}</span>
+          <input value={car.plate ?? ""} onChange={(e) => set("plate", e.target.value || null)} />
+        </label>
+      </div>
+      <div className="field-pair">
+        <label className="field"><span>{t("car.year")}</span>
+          <input type="number" inputMode="numeric" value={car.year ?? ""}
+            onChange={(e) => set("year", e.target.value ? Number(e.target.value) : null)} />
+        </label>
+        <label className="field"><span>{t("car.purchaseDate")}</span>
+          <input type="date" value={car.purchase_date ?? ""} onChange={(e) => set("purchase_date", e.target.value || null)} />
+        </label>
+      </div>
+      <label className="field"><span>{t("car.km")}</span>
         <input required type="number" inputMode="numeric" min={0} value={car.start_km}
           onChange={(e) => set("start_km", Number(e.target.value))} />
       </label>
-      <button type="submit">{t("car.save")}</button>
-      {status === "saved" && <p role="status">{t("car.saved")}</p>}
-      {status === "invalid" && <p role="alert">{t("car.invalid")}</p>}
+      <p className="muted small">{t("car.fuel")} : {t("car.fuelSansPlomb")}</p>
+      <div className="inline">
+        <button className="btn" type="submit">{t("car.save")}</button>
+        {status === "saved" && <span role="status" className="ok-text"><Icon name="check" size={16} /> {t("car.saved")}</span>}
+        {status === "invalid" && <span role="alert" className="error">{t("car.invalid")}</span>}
+      </div>
     </form>
   );
 }
