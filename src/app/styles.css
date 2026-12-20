@@ -322,10 +322,10 @@ input[type="file"] { padding: 0.5rem; }
 .tank-end { font-size: 0.72rem; font-weight: 700; color: var(--grey); align-self: center; width: 0.9rem; text-align: center; }
 .tank-bar { position: relative; flex: 1; height: 100%; border-radius: 6px; background: var(--surface); overflow: hidden; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
 .tank-bar > span { position: absolute; left: 0; right: 0; bottom: 0; transition: height 650ms cubic-bezier(0.2, 0.9, 0.3, 1); }
-.tank-add { background: var(--accent-soft, #cfe3ff); }
+.tank-add { background: #7cc4b8; }
 .tank-had { background: var(--accent); }
-.tank.full .tank-add { background: #9fd8b0; }
-.tank.over .tank-add { background: #f2b3ac; }
+.tank.full .tank-add { background: #5fbf7f; }
+.tank.over .tank-add { background: #e8837a; }
 .tank-line { margin: 0; font-size: 0.95rem; }
 .tank.over .tank-line strong { color: var(--red); }
 @media (prefers-reduced-motion: reduce) { .tank-bar > span { transition: none; } }
