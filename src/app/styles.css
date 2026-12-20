@@ -8,3 +8,10 @@ input, select, button { font: inherit; padding: 0.6rem; border: 1px solid #d1d5d
 button { background: var(--accent); color: #fff; border: 0; }
 .muted { color: #6b7280; font-size: 0.85rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.fuel-list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.fuel-list li { background: #fff; border: 1px solid #e5e7eb; border-radius: 0.5rem; padding: 0.6rem; display: flex; justify-content: space-between; gap: 0.5rem; }
+.fuel-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center; }
+.fuel-stats div { background: #fff; border: 1px solid #e5e7eb; border-radius: 0.5rem; padding: 0.5rem; }
+.fuel-stats strong { display: block; font-size: 1.2rem; }
+.check { display: flex; align-items: center; gap: 0.5rem; }
+button.link { background: none; color: #b91c1c; padding: 0; }

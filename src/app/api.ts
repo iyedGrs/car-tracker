@@ -1,4 +1,4 @@
-import type { Car, CarInput, Language, User } from "../shared/types";
+import type { Car, CarInput, FuelFill, FuelFillInput, FuelStats, Language, User } from "../shared/types";
 
 export class ApiError extends Error {
   constructor(public status: number) {
@@ -19,5 +19,15 @@ export const api = {
   me: () => request<User>("/api/me"),
   setLanguage: (language: Language) => request<User>("/api/me", { method: "PUT", body: JSON.stringify({ language }) }),
   car: () => request<Car>("/api/car"),
+  fuel: () => request<FuelData>("/api/fuel"),
+  addFuel: (fill: FuelFillInput) => request<{ id: number }>("/api/fuel", { method: "POST", body: JSON.stringify(fill) }),
+  deleteFuel: (id: number) => request<{ ok: true }>(`/api/fuel/${id}`, { method: "DELETE" }),
   saveCar: (car: CarInput) => request<{ ok: true }>("/api/car", { method: "PUT", body: JSON.stringify(car) }),
 };
+
+export interface FuelData {
+  fills: FuelFill[];
+  stats: FuelStats;
+  current_price: number | null;
+  users: { id: number; name: string }[];
+}
