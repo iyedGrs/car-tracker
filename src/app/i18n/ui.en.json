@@ -58,7 +58,23 @@
     "language": "Language",
     "data": "Your data",
     "exportHint": "Fill-ups and services, opens in Excel",
-    "account": "Account"
+    "account": "Account",
+    "guide": "How to use the app",
+    "guideHint": "A 1-minute tour",
+    "logout": "Log out",
+    "logoutHint": "Sign out on this device"
+  },
+  "guide": {
+    "title": "How to use the app",
+    "intro": "This app tracks one car: fuel, services and paperwork, shared between the two of you.",
+    "s1": { "title": "1. Set up the car (once)", "body": "More → Car details. Enter the model, plate and the km it had when you got it." },
+    "s2": { "title": "2. Keep the mileage current", "body": "On Home, tap \"Update km\" now and then and type what the dashboard shows. Reminders depend on it." },
+    "s3": { "title": "3. Log each fill-up", "body": "Fuel tab, tap +. Enter the amount paid and the km. Choose who paid, and \"Full tank\" if you filled it up." },
+    "s4": { "title": "4. Log each service", "body": "Care tab → History, tap +. Pick the service (oil change, tires...), the km and the cost." },
+    "s5": { "title": "5. Set what to watch", "body": "Care tab → Setup. Set how often each service is due, and add paperwork deadlines (insurance, inspection, tax)." },
+    "s6": { "title": "6. Check Home", "body": "\"Needs attention\" shows what is due soon. \"Who paid this month\" shows the split between you two." },
+    "tip": "Tip: install the app from More so it opens like a normal app. You can export everything to Excel from More → Your data.",
+    "done": "Got it"
   },
   "install": {
     "title": "Install the app",

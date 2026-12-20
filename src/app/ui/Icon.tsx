@@ -17,7 +17,9 @@ const PATHS = {
   doc: "M7 3h7l5 5v13H7V3ZM14 3v5h5M10 13h6M10 17h6",
   globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z",
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",
-  edit: "M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4",
+  logout: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
+  help: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.01",
+  edit:"M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4",
 } as const;
 
 export type IconName = keyof typeof PATHS;

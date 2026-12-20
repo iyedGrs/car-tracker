@@ -8,7 +8,7 @@ import type { Car, User } from "../shared/types";
 
 interface Env {
   DB: D1Database;
-  RECEIPTS: R2Bucket;
+  RECEIPTS: KVNamespace;
   ALLOWED_EMAILS: string;
   ACCESS_TEAM_DOMAIN: string;
   ACCESS_AUD: string;

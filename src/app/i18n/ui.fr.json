@@ -58,7 +58,23 @@
     "language": "Langue",
     "data": "Vos données",
     "exportHint": "Pleins et entretiens, s'ouvre dans Excel",
-    "account": "Compte"
+    "account": "Compte",
+    "guide": "Comment utiliser l'application",
+    "guideHint": "Un tour d'une minute",
+    "logout": "Se déconnecter",
+    "logoutHint": "Quitter la session sur cet appareil"
+  },
+  "guide": {
+    "title": "Comment utiliser l'application",
+    "intro": "Cette application suit une seule voiture : carburant, entretiens et papiers, partagés entre vous deux.",
+    "s1": { "title": "1. Configurer la voiture (une fois)", "body": "Plus → La voiture. Saisissez le modèle, la plaque et le kilométrage à l'achat." },
+    "s2": { "title": "2. Garder le kilométrage à jour", "body": "Sur Accueil, touchez « Mettre à jour » de temps en temps et saisissez le compteur. Les rappels en dépendent." },
+    "s3": { "title": "3. Noter chaque plein", "body": "Onglet Carburant, touchez +. Saisissez le montant et le km. Indiquez qui a payé, et « Plein complet » si le réservoir est plein." },
+    "s4": { "title": "4. Noter chaque entretien", "body": "Onglet Entretien → Historique, touchez +. Choisissez l'entretien (vidange, pneus...), le km et le coût." },
+    "s5": { "title": "5. Choisir quoi surveiller", "body": "Onglet Entretien → Réglages. Réglez la fréquence de chaque entretien et ajoutez les échéances (assurance, contrôle technique, vignette)." },
+    "s6": { "title": "6. Consulter l'accueil", "body": "« À surveiller » montre ce qui arrive bientôt. « Qui a payé ce mois-ci » montre la répartition entre vous deux." },
+    "tip": "Astuce : installez l'application depuis Plus pour qu'elle s'ouvre comme une vraie appli. Vous pouvez tout exporter vers Excel dans Plus → Vos données.",
+    "done": "Compris"
   },
   "install": {
     "title": "Installer l'application",
