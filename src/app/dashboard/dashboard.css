@@ -1,0 +1,7 @@
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin: 1rem 0; }
+.tiles > div { background: #fff; border: 1px solid #e5e7eb; border-radius: 0.5rem; padding: 0.6rem; display: grid; gap: 0.15rem; }
+.tiles strong { font-size: 1.15rem; }
+.split { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: #fff; }
+.split th, .split td { padding: 0.4rem; border-bottom: 1px solid #e5e7eb; text-align: right; }
+.split th:first-child, .split tbody th { text-align: left; font-weight: normal; }
+.button-link { display: inline-block; background: var(--accent); color: #fff; padding: 0.6rem 1rem; border-radius: 0.5rem; text-decoration: none; }

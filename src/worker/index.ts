@@ -3,6 +3,7 @@ import { verifyAccessJwt } from "./access";
 import { maintenance } from "./maintenance";
 import { parseCarInput, parseLanguage } from "./validate";
 import { fuelRoutes } from "./fuel";
+import { dashboard, exportRoutes } from "./dashboard";
 import type { Car, User } from "../shared/types";
 
 interface Env {
@@ -73,5 +74,7 @@ app.put("/api/car", async (c) => {
 
 app.route("/api/maintenance", maintenance);
 app.route("/api/fuel", fuelRoutes);
+app.route("/api/dashboard", dashboard);
+app.route("/api/export", exportRoutes);
 
 export default app;
