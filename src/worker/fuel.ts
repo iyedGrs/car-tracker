@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { computeLiters, computeStats, priceAt, round, type PricePoint } from "../shared/fuel";
+import { estimateTank } from "../shared/tank";
 import type { FuelFill, FuelFillInput, User } from "../shared/types";
 
 interface Row extends Omit<FuelFill, "liters_exact" | "full_tank"> {
@@ -26,7 +27,9 @@ export function parseFuelInput(b: unknown): FuelFillInput | null {
   const station = typeof o.station === "string" && o.station.trim() ? o.station.trim() : null;
   if (station && station.length > 60) return null;
   if (typeof o.full_tank !== "boolean") return null;
-  return { filled_at: o.filled_at, odometer_km: km, amount_dt: amount, full_tank: o.full_tank, station, liters, paid_by: paidBy };
+  const range = o.range_km ?? null;
+  if (range !== null && (typeof range !== "number" || !(range >= 0) || range > 2000)) return null;
+  return { filled_at: o.filled_at, odometer_km: km, amount_dt: amount, full_tank: o.full_tank, station, liters, paid_by: paidBy, ...(range === null ? {} : { range_km: range }) };
 }
 
 export const fuelRoutes = new Hono<{ Bindings: { DB: D1Database }; Variables: { user: User } }>();
@@ -68,12 +71,21 @@ fuelRoutes.post("/", async (c) => {
   )
     .bind(input.filled_at, input.odometer_km, input.amount_dt, liters, input.liters === null ? 0 : 1, pricePerLiter, input.full_tank ? 1 : 0, input.station, user.id, paidBy)
     .run();
+  if (input.range_km !== undefined) {
+    // The range shown before filling says what was in the tank: kept for the Trips fuel estimate.
+    const fills = (await c.env.DB.prepare(`SELECT ${COLUMNS} FROM fuel_fills`).all<Row>()).results.map(toFill);
+    const tank = estimateTank(input.range_km, liters, computeStats(fills).avg_l_per_100km);
+    await c.env.DB.prepare("INSERT INTO fuel_levels (recorded_at, odometer_km, liters, fill_id) VALUES (?, ?, ?, ?)")
+      .bind(input.filled_at.length === 10 ? `${input.filled_at}T23:59` : input.filled_at.slice(0, 16), input.odometer_km, tank.before_l, res.meta.last_row_id)
+      .run();
+  }
   return c.json({ id: res.meta.last_row_id }, 201);
 });
 
 fuelRoutes.delete("/:id", async (c) => {
   const id = Number(c.req.param("id"));
   if (!Number.isInteger(id)) return c.json({ error: "invalid" }, 400);
+  await c.env.DB.prepare("DELETE FROM fuel_levels WHERE fill_id = ?").bind(id).run();
   const res = await c.env.DB.prepare("DELETE FROM fuel_fills WHERE id = ?").bind(id).run();
   return res.meta.changes ? c.json({ ok: true }) : c.json({ error: "not_found" }, 404);
 });

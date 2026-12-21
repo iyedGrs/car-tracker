@@ -51,6 +51,8 @@ export interface DueItem {
 
 export interface DashboardData {
   current_km: number;
+  current_km_estimated: boolean;
+  real_km: number;
   due_soon: DueItem[];
   last_l_per_100km: number | null;
   avg_l_per_100km: number | null;

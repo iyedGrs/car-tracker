@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.worker.json",
+  "compilerOptions": { "types": ["@cloudflare/workers-types", "node"], "tsBuildInfoFile": "./node_modules/.tmp/test.tsbuildinfo" },
+  "include": ["src/worker/trips.test.ts"],
+  "exclude": []
+}

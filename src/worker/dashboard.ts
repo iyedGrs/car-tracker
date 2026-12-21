@@ -55,6 +55,8 @@ dashboard.get("/", async (c) => {
 
   const body: DashboardData = {
     current_km: reminders.current_km,
+    current_km_estimated: reminders.current_km_estimated,
+    real_km: reminders.real_km,
     due_soon: due,
     last_l_per_100km: stats.last_l_per_100km,
     avg_l_per_100km: stats.avg_l_per_100km,

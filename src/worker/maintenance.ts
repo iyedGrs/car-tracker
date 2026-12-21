@@ -1,5 +1,7 @@
 import { Hono } from "hono";
 import { parseDeadline, parseItemType, parseReading, parseService } from "./maintenanceValidate";
+import { loadOdometer } from "./odometer";
+import { tunisNow } from "../shared/trips";
 import { computeReminder, deadlineStatus, kmPerWeek, type Reading } from "./reminders";
 import type { Deadline, ItemType, Person, RemindersResponse, Service } from "../shared/maintenance";
 import type { User } from "../shared/types";
@@ -193,8 +195,8 @@ maintenance.post("/odometer", async (c) => {
   const input = parseReading(await c.req.json().catch(() => null));
   const car = await carId(c.env.DB);
   if (!input || car === null) return c.json({ error: "invalid" }, 400);
-  await c.env.DB.prepare("INSERT INTO km_readings (car_id, date, km, added_by) VALUES (?, ?, ?, ?)")
-    .bind(car, input.date, input.km, c.get("user").id)
+  await c.env.DB.prepare("INSERT INTO km_readings (car_id, date, km, added_by, recorded_at) VALUES (?, ?, ?, ?, ?)")
+    .bind(car, input.date, input.km, c.get("user").id, input.date === tunisNow().slice(0, 10) ? tunisNow() : `${input.date}T23:59`)
     .run();
   return c.json({ ok: true }, 201);
 });
@@ -263,7 +265,8 @@ export async function buildReminders(db: D1Database): Promise<RemindersResponse 
 
   const readings: Reading[] = [...manual.results, ...serviceRows.results, ...fuel];
   if (car.purchase_date) readings.push({ date: car.purchase_date, km: car.start_km });
-  const currentKm = Math.max(car.start_km, ...readings.map((r) => r.km));
+  const odometer = await loadOdometer(db);
+  const currentKm = odometer.current_km;
   const perWeek = kmPerWeek(readings);
 
   const last = new Map<number, Reading>();
@@ -272,6 +275,8 @@ export async function buildReminders(db: D1Database): Promise<RemindersResponse 
   const body: RemindersResponse = {
     today: now,
     current_km: currentKm,
+    current_km_estimated: odometer.estimated,
+    real_km: odometer.real_km,
     km_per_week: perWeek === null ? null : Math.round(perWeek),
     reminders: types.results.map((t) =>
       computeReminder({ item_type_id: t.id, interval_km: t.interval_km, interval_months: t.interval_months, status_at_start: t.status_at_start, last: last.get(t.id) ?? null }, now, currentKm, perWeek),
