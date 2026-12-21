@@ -4,6 +4,8 @@ import { maintenance } from "./maintenance";
 import { parseCarInput, parseLanguage } from "./validate";
 import { fuelRoutes } from "./fuel";
 import { trips } from "./trips";
+import { odometerRoutes } from "./odometerRoutes";
+import { kmConflict } from "./odometer";
 import type { MapsEnv } from "./maps";
 import { dashboard, exportRoutes } from "./dashboard";
 import type { Car, User } from "../shared/types";
@@ -65,6 +67,13 @@ app.get("/api/car", async (c) => {
 app.put("/api/car", async (c) => {
   const input = parseCarInput(await c.req.json().catch(() => null));
   if (!input) return c.json({ error: "invalid" }, 400);
+  const car = await c.env.DB.prepare("SELECT id, start_km, purchase_date FROM cars ORDER BY id LIMIT 1")
+    .first<{ id: number; start_km: number; purchase_date: string | null }>();
+  // Only when the number or its date changes, so renaming the car never asks.
+  if (car && (car.start_km !== input.start_km || car.purchase_date !== input.purchase_date)) {
+    const conflict = await kmConflict(c.env.DB, c.req.query("force"), { date: input.purchase_date ?? "0000-01-01", km: input.start_km }, { kind: "purchase", id: car.id });
+    if (conflict) return c.json(conflict, 409);
+  }
   const res = await c.env.DB.prepare(
     "UPDATE cars SET model = ?, year = ?, plate = ?, purchase_date = ?, start_km = ?, updated_at = datetime('now') WHERE id = (SELECT id FROM cars ORDER BY id LIMIT 1)",
   )
@@ -79,5 +88,6 @@ app.route("/api/fuel", fuelRoutes);
 app.route("/api/dashboard", dashboard);
 app.route("/api/export", exportRoutes);
 app.route("/api/trips", trips);
+app.route("/api/odometer", odometerRoutes);
 
 export default app;

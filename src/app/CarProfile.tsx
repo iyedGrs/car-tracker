@@ -58,6 +58,7 @@ export function CarProfile() {
       <label className="field"><span>{t("car.km")}</span>
         <input required type="number" inputMode="numeric" min={0} value={car.start_km}
           onChange={(e) => set("start_km", Number(e.target.value))} />
+        <small>{t("car.kmHint")}</small>
       </label>
       <p className="muted small">{t("car.fuel")} : {t("car.fuelSansPlomb")}</p>
       <div className="inline">

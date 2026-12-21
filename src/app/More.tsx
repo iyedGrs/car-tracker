@@ -2,9 +2,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GuideSheet } from "./ui/Guide";
 import { CarProfile } from "./CarProfile";
+import { OdometerHistory } from "./OdometerHistory";
 import { LANGUAGES } from "./i18n";
 import { Icon } from "./ui/Icon";
-import { Choice } from "./ui/Sheet";
+import { Choice, Sheet } from "./ui/Sheet";
 import { isIos, useInstall } from "./ui/install";
 import type { Language, User } from "../shared/types";
 
@@ -16,6 +17,7 @@ export function More({ user, onLanguage }: { user: User; onLanguage: (l: Languag
   const { t: td } = useTranslation("dashboard");
   const inst = useInstall();
   const [guideOpen, setGuideOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   return (
     <>
@@ -47,7 +49,15 @@ export function More({ user, onLanguage }: { user: User; onLanguage: (l: Languag
       <section className="block card-block">
         <h2><Icon name="car" /> {tu("more.car")}</h2>
         <CarProfile />
+        <button type="button" className="link-row" onClick={() => setHistoryOpen(true)}>
+          <span className="quick-ico"><Icon name="gauge" /></span>
+          <span className="row-main"><strong>{tu("odo.title")}</strong><span className="muted small">{tu("odo.hint")}</span></span>
+          <Icon name="chevron" size={18} />
+        </button>
       </section>
+      <Sheet open={historyOpen} onClose={() => setHistoryOpen(false)} title={tu("odo.title")}>
+        <OdometerHistory />
+      </Sheet>
 
       <section className="block card-block">
         <h2><Icon name="globe" /> {tu("more.language")}</h2>

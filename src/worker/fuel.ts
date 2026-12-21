@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { kmConflict } from "./odometer";
 import { computeLiters, computeStats, priceAt, round, type PricePoint } from "../shared/fuel";
 import { estimateTank } from "../shared/tank";
 import type { FuelFill, FuelFillInput, User } from "../shared/types";
@@ -62,6 +63,11 @@ fuelRoutes.post("/", async (c) => {
   const prices = (await c.env.DB.prepare("SELECT price_per_liter, valid_from FROM fuel_prices WHERE fuel_type = 'sans_plomb'").all<PricePoint>()).results;
   const price = priceAt(prices, input.filled_at);
   if (price === null) return c.json({ error: "no_price" }, 409);
+
+  const conflict = await kmConflict(c.env.DB, c.req.query("force"), {
+    date: input.filled_at.slice(0, 10), at: input.filled_at.length > 10 ? input.filled_at.slice(0, 16) : null, km: input.odometer_km,
+  });
+  if (conflict) return c.json(conflict, 409);
 
   const liters = computeLiters(input.amount_dt, price, input.liters);
   // With exact liters, store the price actually paid per liter.

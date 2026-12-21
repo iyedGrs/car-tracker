@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { parseDeadline, parseItemType, parseReading, parseService } from "./maintenanceValidate";
-import { loadOdometer } from "./odometer";
+import { kmConflict, loadOdometer } from "./odometer";
 import { tunisNow } from "../shared/trips";
 import { computeReminder, deadlineStatus, kmPerWeek, type Reading } from "./reminders";
 import type { Deadline, ItemType, Person, RemindersResponse, Service } from "../shared/maintenance";
@@ -111,6 +111,8 @@ maintenance.post("/services", async (c) => {
   if (!input || car === null) return c.json({ error: "invalid" }, 400);
   if (!(await itemsExist(c.env.DB, input.items.map((i) => i.item_type_id))) || !(await userExists(c.env.DB, input.paid_by)))
     return c.json({ error: "invalid" }, 400);
+  const conflict = await kmConflict(c.env.DB, c.req.query("force"), { date: input.date, km: input.km });
+  if (conflict) return c.json(conflict, 409);
   const user = c.get("user");
   const res = await c.env.DB.prepare(
     "INSERT INTO services (car_id, date, km, garage, total_cost, notes, added_by, paid_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -132,7 +134,12 @@ maintenance.put("/services/:id", async (c) => {
   const id = idParam(c.req.param("id"));
   const input = parseService(await c.req.json().catch(() => null));
   if (id === null || !input) return c.json({ error: "invalid" }, 400);
-  if (!(await c.env.DB.prepare("SELECT 1 FROM services WHERE id = ?").bind(id).first())) return c.json({ error: "not_found" }, 404);
+  const before = await c.env.DB.prepare("SELECT date, km FROM services WHERE id = ?").bind(id).first<{ date: string; km: number }>();
+  if (!before) return c.json({ error: "not_found" }, 404);
+  if (before.km !== input.km || before.date !== input.date) {
+    const conflict = await kmConflict(c.env.DB, c.req.query("force"), { date: input.date, km: input.km }, { kind: "service", id });
+    if (conflict) return c.json(conflict, 409);
+  }
   if (!(await itemsExist(c.env.DB, input.items.map((i) => i.item_type_id))) || !(await userExists(c.env.DB, input.paid_by)))
     return c.json({ error: "invalid" }, 400);
   await c.env.DB.batch([
@@ -195,8 +202,11 @@ maintenance.post("/odometer", async (c) => {
   const input = parseReading(await c.req.json().catch(() => null));
   const car = await carId(c.env.DB);
   if (!input || car === null) return c.json({ error: "invalid" }, 400);
+  const at = input.date === tunisNow().slice(0, 10) ? tunisNow() : null;
+  const conflict = await kmConflict(c.env.DB, c.req.query("force"), { date: input.date, at, km: input.km });
+  if (conflict) return c.json(conflict, 409);
   await c.env.DB.prepare("INSERT INTO km_readings (car_id, date, km, added_by, recorded_at) VALUES (?, ?, ?, ?, ?)")
-    .bind(car, input.date, input.km, c.get("user").id, input.date === tunisNow().slice(0, 10) ? tunisNow() : `${input.date}T23:59`)
+    .bind(car, input.date, input.km, c.get("user").id, at ?? `${input.date}T23:59`)
     .run();
   return c.json({ ok: true }, 201);
 });

@@ -2,8 +2,10 @@ import type {
   Deadline, DeadlineInput, ItemType, ItemTypeInput, Person, RemindersResponse, Service, ServiceInput,
 } from "../../shared/maintenance";
 
+import { kmFetch } from "../odometer";
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api/maintenance${path}`, init);
+  const res = await kmFetch(`/api/maintenance${path}`, init);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()) as T;
 }
