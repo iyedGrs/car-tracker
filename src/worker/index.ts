@@ -22,6 +22,9 @@ interface Env extends MapsEnv {
 
 const app = new Hono<{ Bindings: Env; Variables: { user: User } }>();
 
+// The app sends a signed-out browser here: Access asks for the email code first, then this returns it.
+app.get("/api/login", (c) => c.redirect("/"));
+
 // Sign-in: Cloudflare Access sends the one-time email code and forwards a signed JWT.
 app.use("/api/*", async (c, next) => {
   const email =
