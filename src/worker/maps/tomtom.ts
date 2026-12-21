@@ -7,8 +7,10 @@ export function tomtom(key: string): MapProvider {
     if (!key) throw new Error("TOMTOM_API_KEY is not set");
     const url = new URL(`${BASE}${path}`);
     for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
-    // The key goes in a header so it does not end up in logged URLs.
-    const res = await fetch(url, { headers: { "TomTom-Api-Key": key } });
+    // Search and routing only read the key from the address; the map tiles take a header. Neither URL is logged.
+    const tiles = path.startsWith("/maps/");
+    if (!tiles) url.searchParams.set("key", key);
+    const res = await fetch(url, tiles ? { headers: { "TomTom-Api-Key": key } } : undefined);
     if (!res.ok) throw new Error(`TomTom ${res.status}`);
     return res;
   };
