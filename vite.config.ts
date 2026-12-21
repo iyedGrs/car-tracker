@@ -34,7 +34,8 @@ export default defineConfig({
           { src: "maskable-icon-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
-      workbox: { navigateFallbackDenylist: [/^\/api\//] },
+      // /cdn-cgi/ is Cloudflare's own (log out): it must reach the network, not the cached app.
+      workbox: { navigateFallbackDenylist: [/^\/api\//, /^\/cdn-cgi\//] },
     }),
   ],
   test: { include: ["src/**/*.test.ts"] },

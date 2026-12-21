@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "./api";
+import { SIGN_IN_PATH, signedOut } from "./session";
 import { Maintenance } from "./maintenance/Maintenance";
 import { Dashboard } from "./dashboard/Dashboard";
 import { FuelLog } from "./FuelLog";
@@ -35,7 +36,10 @@ export function App() {
         void i18n.changeLanguage(u.language);
         document.documentElement.lang = u.language;
       },
-      (e: unknown) => setError(e instanceof ApiError ? e.status : "other"),
+      async (e: unknown) => {
+        if (await signedOut()) window.location.assign(SIGN_IN_PATH);
+        else setError(e instanceof ApiError ? e.status : "other");
+      },
     );
   }, [i18n]);
   useEffect(load, [load]);
@@ -66,7 +70,7 @@ export function App() {
     document.documentElement.lang = language;
   };
 
-  if (error === 403) return <main className="center-state"><Icon name="alert" size={32} /><p role="alert">{t("auth.forbidden")}</p></main>;
+  if (error === 403) return <main className="center-state"><Icon name="alert" size={32} /><p role="alert">{t("auth.forbidden")}</p><a className="btn" href="/cdn-cgi/access/logout">{tu("more.logout")}</a></main>;
   if (error !== null) {
     return (
       <main className="center-state">
