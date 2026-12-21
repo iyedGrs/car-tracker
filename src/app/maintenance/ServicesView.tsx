@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { maintenanceApi } from "./api";
 import { fmtDate, fmtDt, fmtKm, itemName, todayIso } from "./format";
+import { useCurrentKm } from "../odometer";
 import { Icon } from "../ui/Icon";
 import { Choice, Sheet } from "../ui/Sheet";
 import type { ItemType, Person, Service, ServiceInput } from "../../shared/maintenance";
@@ -32,6 +33,7 @@ export function ServicesView({ autoNew = false }: { autoNew?: boolean }) {
   const [draft, setDraft] = useState<Draft | null>(autoNew ? emptyDraft() : null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
+  const odometer = useCurrentKm();
 
   const load = useCallback(() => {
     Promise.all([maintenanceApi.services(), maintenanceApi.itemTypes(), maintenanceApi.people()]).then(
@@ -114,7 +116,9 @@ export function ServicesView({ autoNew = false }: { autoNew?: boolean }) {
           <form className="form" onSubmit={(e) => void submit(e)}>
             <div className="field-pair">
               <label className="field"><span>{t("date")}</span><input required type="date" value={draft.date} onChange={(e) => set({ date: e.target.value })} /></label>
-              <label className="field"><span>{t("km")}</span><input required type="number" inputMode="numeric" min={0} value={draft.km} onChange={(e) => set({ km: e.target.value })} /></label>
+              <label className="field"><span>{t("km")}</span><input required type="number" inputMode="numeric" min={0} value={draft.km} placeholder={odometer ? String(odometer.current_km) : undefined} onChange={(e) => set({ km: e.target.value })} />
+                {odometer && <small>{tu("odo.current", { km: `${odometer.estimated ? "≈ " : ""}${fmtKm(odometer.current_km, lang)}`.replace(/\s*km$/, "") })}</small>}
+              </label>
             </div>
 
             <fieldset className="field">

@@ -6,6 +6,7 @@
     "care": "Entretien",
     "more": "Plus"
   },
+  "odo": {"noDate": "(date non renseignée)", "title": "Historique du compteur", "hint": "Vérifier et corriger les km saisis", "current": "Actuel : {{km}} km", "check": "À vérifier", "edit": "Modifier", "delete": "Supprimer", "save": "Enregistrer", "error": "Une erreur est survenue.", "confirmDelete": "Supprimer ce relevé ?", "confirm": "Ce chiffre contredit une autre saisie : {{kind}} du {{date}} indique {{km}} km. Un compteur ne recule pas.\n\nEnregistrer quand même ?", "kind": {"purchase": "Fiche voiture (jour d’acquisition)", "reading": "Relevé du compteur", "fill": "Plein", "service": "Entretien"}},
   "close": "Fermer",
   "hello": "Bonjour {{name}}",
   "odometer": "Compteur",

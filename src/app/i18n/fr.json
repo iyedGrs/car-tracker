@@ -15,7 +15,7 @@
     "year": "Année",
     "plate": "Immatriculation",
     "purchaseDate": "Date d'achat",
-    "km": "Kilométrage actuel (km)",
+    "km": "Km le jour où vous avez eu la voiture", "kmHint": "Pas le relevé d’aujourd’hui. Sert au coût au km.",
     "fuel": "Carburant",
     "fuelSansPlomb": "Essence sans plomb",
     "save": "Enregistrer",

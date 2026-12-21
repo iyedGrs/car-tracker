@@ -6,6 +6,7 @@
     "care": "Care",
     "more": "More"
   },
+  "odo": {"noDate": "(no date set)", "title": "Odometer history", "hint": "Check and correct the km you typed", "current": "Current: {{km}} km", "check": "Check", "edit": "Edit", "delete": "Delete", "save": "Save", "error": "Something went wrong.", "confirmDelete": "Delete this odometer update?", "confirm": "This does not match another entry: {{kind}} on {{date}} says {{km}} km. An odometer never goes back.\n\nSave anyway?", "kind": {"purchase": "Car details (day you got it)", "reading": "Odometer update", "fill": "Fill-up", "service": "Service"}},
   "close": "Close",
   "hello": "Hi {{name}}",
   "odometer": "Odometer",

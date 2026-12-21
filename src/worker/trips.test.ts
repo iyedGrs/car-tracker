@@ -144,6 +144,28 @@ describe("trips API", () => {
     expect((await day()).summary.unlogged_km).toBe(0);
   });
 
+  it("warns about a number that goes backwards, and saves it when forced", async () => {
+    await call("/maintenance/odometer", "POST", { date: "2027-01-04", km: 140_200 });
+    at("2027-01-04T07:00");
+    const low = { date: "2027-01-04", km: 140_100 };
+    const res = await call<{ conflict: { km: number } }>("/maintenance/odometer", "POST", low);
+    expect([res.status, res.body.conflict.km]).toEqual([409, 140_200]);
+    expect((await call("/maintenance/odometer?force=1", "POST", low)).status).toBe(201);
+  });
+
+  it("lists, corrects and deletes odometer entries", async () => {
+    await call("/maintenance/odometer", "POST", { date: "2027-01-04", km: 140_200 });
+    type List = { current_km: number; entries: { kind: string; id: number; km: number }[] };
+    const list = async () => (await call<List>("/odometer")).body;
+    const reading = (await list()).entries.find((e) => e.kind === "reading")!;
+    expect((await call(`/odometer/reading/${reading.id}`, "PUT", { km: 139_000 })).status).toBe(409);
+    await call(`/odometer/reading/${reading.id}`, "PUT", { km: 140_150 });
+    expect((await list()).current_km).toBe(140_150);
+    await call(`/odometer/reading/${reading.id}`, "DELETE");
+    expect((await list()).current_km).toBe(140_000);
+    expect((await list()).entries.map((e) => e.kind)).toEqual(["purchase"]);
+  });
+
   it("shows where the fuel went", async () => {
     await setUp();
     at("2027-01-04T20:00");

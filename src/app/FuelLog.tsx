@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type FuelData } from "./api";
+import { useCurrentKm } from "./odometer";
 import { Icon } from "./ui/Icon";
 import { TankGauge } from "./ui/TankGauge";
 import { Choice, Sheet } from "./ui/Sheet";
@@ -61,7 +62,6 @@ export function FuelLog({ userId }: { userId: number }) {
     const m = f.filled_at.slice(0, 7);
     groups.set(m, [...(groups.get(m) ?? []), f]);
   }
-  const lastKm = data.fills.reduce((max, f) => Math.max(max, f.odometer_km), 0);
 
   return (
     <>
@@ -129,14 +129,15 @@ export function FuelLog({ userId }: { userId: number }) {
       <button className="fab" onClick={() => setAdding(true)}><Icon name="plus" size={22} /><span>{tu("addFuel")}</span></button>
 
       <Sheet open={adding} onClose={() => setAdding(false)} title={t("fuel.add")}>
-        <FuelForm data={data} userId={userId} lastKm={lastKm} onSaved={() => { setAdding(false); setToast(true); load(); }} />
+        <FuelForm data={data} userId={userId} onSaved={() => { setAdding(false); setToast(true); load(); }} />
       </Sheet>
       {toast && <div className="toast" role="status"><Icon name="check" size={18} /> {t("fuel.saved")}</div>}
     </>
   );
 }
 
-function FuelForm({ data, userId, lastKm, onSaved }: { data: FuelData; userId: number; lastKm: number; onSaved: () => void }) {
+function FuelForm({ data, userId, onSaved }: { data: FuelData; userId: number; onSaved: () => void }) {
+  const current = useCurrentKm();
   const { t, i18n } = useTranslation();
   const { t: tu } = useTranslation("ui");
   const lang = i18n.language;
@@ -202,9 +203,9 @@ function FuelForm({ data, userId, lastKm, onSaved }: { data: FuelData; userId: n
         </label>
         <label className="field">
           <span>{t("fuel.odometer")}</span>
-          <input className="big-input" type="number" inputMode="numeric" min={0} step={1} required placeholder={lastKm ? String(lastKm) : "0"}
+          <input className="big-input" type="number" inputMode="numeric" min={0} step={1} required placeholder={current ? String(current.current_km) : "0"}
             value={odometer} onChange={(e) => setOdometer(e.target.value)} />
-          {lastKm > 0 && <small>{tu("fuel.last", { km: `${lastKm.toLocaleString(lang)} km` })}</small>}
+          {current && <small>{tu("odo.current", { km: `${current.estimated ? "≈ " : ""}${current.current_km.toLocaleString(lang)}` })}</small>}
         </label>
       </div>
 

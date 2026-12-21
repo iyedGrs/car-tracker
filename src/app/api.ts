@@ -1,3 +1,4 @@
+import { kmFetch } from "./odometer";
 import type { Car, CarInput, FuelFill, FuelFillInput, FuelStats, Language, User } from "../shared/types";
 
 export class ApiError extends Error {
@@ -7,7 +8,7 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const res = await kmFetch(path, {
     ...init,
     headers: init?.body ? { "Content-Type": "application/json" } : undefined,
   });

@@ -15,7 +15,7 @@
     "year": "Year",
     "plate": "Plate",
     "purchaseDate": "Purchase date",
-    "km": "Current mileage (km)",
+    "km": "Km on the day you got the car", "kmHint": "Not today’s reading. Used for the cost per km.",
     "fuel": "Fuel",
     "fuelSansPlomb": "Unleaded petrol (sans plomb)",
     "save": "Save",
