@@ -128,6 +128,22 @@ describe("trips API", () => {
     expect((await call("/trips/search?q=lac")).status).toBe(502);
   });
 
+  it("starts from another saved place once Home is removed", async () => {
+    const { home, work } = await setUp();
+    await call(`/trips/places/${home}`, "DELETE");
+    expect((await call("/trips/stops", "POST", { date: "2027-01-06", time: "08:00", place_id: work })).status).toBe(201);
+    expect((await day("2027-01-06")).start_place?.name).toBe("Work");
+  });
+
+  it("counts unlogged km over the last 30 days only", async () => {
+    await setUp();
+    at("2027-01-04T20:00");
+    await call("/maintenance/odometer", "POST", { date: "2027-01-04", km: 140_100 });
+    expect((await day()).summary.unlogged_km).toBe(86); // 100 driven, 14.4 logged
+    at("2027-03-01T08:00");
+    expect((await day()).summary.unlogged_km).toBe(0);
+  });
+
   it("shows where the fuel went", async () => {
     await setUp();
     at("2027-01-04T20:00");

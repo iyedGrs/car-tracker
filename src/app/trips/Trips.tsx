@@ -198,7 +198,7 @@ function AddStop({ day, onAdd }: { day: TripDay; onAdd: (time: string, placeId: 
         {day.places.map((p) => <button key={p.id} type="button" className="chip" disabled={busy} onClick={() => void add(p.id)}>{p.name}</button>)}
         <button type="button" className={`chip ${other ? "on" : ""}`} onClick={() => setOther(!other)}>{t("elsewhere")}</button>
       </div>
-      {other && <PlacePicker askSave saveByDefault={false} center={day.start_place} onCreated={add} />}
+      {other && time && <PlacePicker askSave saveByDefault={false} center={day.start_place} onCreated={add} />}
     </div>
   );
 }

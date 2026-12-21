@@ -32,17 +32,24 @@ interface StopRow {
   source: TripStop["source"]; geometry: string | null;
 }
 
+/** Unlogged km and the history look this far back. */
+const HISTORY_DAYS = 30;
+const historyStart = (now: string) =>
+  `${new Date(Date.parse(`${now.slice(0, 10)}T00:00:00Z`) - (HISTORY_DAYS - 1) * 86_400_000).toISOString().slice(0, 10)}T00:00`;
+const recentUnlogged = (odo: Awaited<ReturnType<typeof loadOdometer>>, now: string) =>
+  unloggedKm(odo.readings, odo.stops, historyStart(now));
+
 const toPlace = (r: PlaceRow): Place => ({ ...r, saved: !!r.saved, is_home: !!r.is_home });
 const allPlaces = async (db: D1Database) =>
   (await db.prepare("SELECT id, name, lat, lon, saved, is_home FROM places ORDER BY id").all<PlaceRow>()).results.map(toPlace);
 const stopsOf = async (db: D1Database, date: string) =>
   (await db.prepare("SELECT * FROM trip_stops WHERE substr(depart_at, 1, 10) = ? ORDER BY depart_at, id").bind(date).all<StopRow>()).results;
 
-/** The day's chosen start, else Home. */
+/** The day's chosen start, else Home, else the first saved place. */
 async function startPlaceId(db: D1Database, date: string): Promise<number | null> {
   const day = await db.prepare("SELECT start_place_id FROM trip_days WHERE date = ?").bind(date).first<{ start_place_id: number }>();
   if (day) return day.start_place_id;
-  return (await db.prepare("SELECT id FROM places WHERE is_home = 1 LIMIT 1").first<{ id: number }>())?.id ?? null;
+  return (await db.prepare("SELECT id FROM places WHERE saved = 1 ORDER BY is_home DESC, id LIMIT 1").first<{ id: number }>())?.id ?? null;
 }
 
 const stopById = async (db: D1Database, id: string) =>
@@ -150,7 +157,7 @@ async function loadDay(db: D1Database, date: string): Promise<TripDay> {
       range_left_km: left === null ? null : Math.round((left * 100) / fuel.rate),
       after_plan_l: left === null ? null : round(Math.max(left - (planned * fuel.rate) / 100, 0), 1),
       refill: left !== null && refillNeeded(left, planned, fuel.rate),
-      unlogged_km: unloggedKm(odo.readings, odo.stops),
+      unlogged_km: recentUnlogged(odo, now),
     },
   };
 }
@@ -313,18 +320,16 @@ const slotOf = (time: string) => (time < "11:00" ? "morning" : time < "16:00" ? 
 /** Where the fuel went over the last 30 days. */
 trips.get("/history", async (c) => {
   const db = c.env.DB;
-  const days = 30;
   const now = tunisNow();
-  const from = new Date(Date.parse(`${now.slice(0, 10)}T00:00:00Z`) - (days - 1) * 86_400_000).toISOString().slice(0, 10);
   const [rows, odo, fuel] = await Promise.all([
     db.prepare(
       "SELECT s.depart_at, s.km, s.duration_s, s.delay_s, p.name FROM trip_stops s JOIN places p ON p.id = s.place_id WHERE s.cancelled = 0 AND s.km IS NOT NULL AND s.depart_at >= ? ORDER BY s.depart_at",
-    ).bind(`${from}T00:00`).all<{ depart_at: string; km: number; duration_s: number | null; delay_s: number | null; name: string }>(),
+    ).bind(historyStart(now)).all<{ depart_at: string; km: number; duration_s: number | null; delay_s: number | null; name: string }>(),
     loadOdometer(db, now),
     fuelState(db),
   ]);
   const done = rows.results.filter((r) => isDone({ ...r, cancelled: false }, now));
-  const unlogged = unloggedKm(odo.readings.filter((r) => r.at >= `${from}T00:00`), odo.stops);
+  const unlogged = recentUnlogged(odo, now);
   const split = splitFuel(done.map((r) => ({ km: r.km, delay_s: r.delay_s ?? 0 })), unlogged, fuel.rate);
 
   const group = (key: (r: (typeof done)[number]) => string) => {
@@ -341,7 +346,7 @@ trips.get("/history", async (c) => {
   };
 
   const history: TripHistory = {
-    days,
+    days: HISTORY_DAYS,
     km: round(done.reduce((s, r) => s + r.km, 0), 1),
     unlogged_km: unlogged,
     delay_min: done.reduce((s, r) => s + Math.round((r.delay_s ?? 0) / 60), 0),

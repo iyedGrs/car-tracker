@@ -52,11 +52,12 @@ export function estimateKm(readings: OdometerReading[], stops: TimedStop[], now:
  * Real km not covered by logged stops, over the stretches between real numbers that contain a stop.
  * Negative when the trips added up to more than the car really drove.
  */
-export function unloggedKm(readings: OdometerReading[], stops: TimedStop[]): number {
+export function unloggedKm(readings: OdometerReading[], stops: TimedStop[], since = ""): number {
   const sorted = sortReadings(readings);
   let total = 0;
   for (let i = 1; i < sorted.length; i++) {
     const from = sorted[i - 1]!, to = sorted[i]!;
+    if (to.at < since) continue;
     const inside = stops.filter((s) => !s.cancelled && s.km !== null && s.depart_at >= from.at && s.depart_at < to.at);
     if (inside.length) total += to.km - from.km - inside.reduce((sum, s) => sum + (s.km ?? 0), 0);
   }
