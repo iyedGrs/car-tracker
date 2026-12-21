@@ -1,3 +1,6 @@
 # Copy to .dev.vars for local development. Skips Cloudflare Access.
+# Trips without a TomTom key: straight-line figures and a blank map.
+MAP_PROVIDER=fake
+# TOMTOM_API_KEY=
 DEV_USER_EMAIL=me@example.com
 ALLOWED_EMAILS=me@example.com,sister@example.com

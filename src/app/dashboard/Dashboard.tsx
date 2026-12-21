@@ -66,7 +66,7 @@ export function Dashboard() {
       <section className="hero">
         <div>
           <span className="hero-label"><Icon name="gauge" size={16} /> {tu("odometer")}</span>
-          <strong className="hero-value">{fmtKm(data.current_km, lang)}</strong>
+          <strong className="hero-value">{data.current_km_estimated && "≈ "}{fmtKm(data.current_km, lang)}</strong>
         </div>
         <button className="btn btn-light" onClick={() => setKmOpen(true)}>{tu("updateKm")}</button>
       </section>
@@ -164,7 +164,7 @@ export function Dashboard() {
         )}
       </section>
 
-      <KmSheet open={kmOpen} onClose={() => setKmOpen(false)} currentKm={data.current_km} onSaved={load} />
+      <KmSheet open={kmOpen} onClose={() => setKmOpen(false)} currentKm={data.current_km} realKm={data.real_km} onSaved={load} />
     </>
   );
 }

@@ -81,6 +81,10 @@ export interface Reminder {
 export interface RemindersResponse {
   today: string;
   current_km: number;
+  /** True when trips were added on top of the last typed number. */
+  current_km_estimated: boolean;
+  /** Last typed odometer number. */
+  real_km: number;
   km_per_week: number | null;
   reminders: Reminder[];
   deadlines: Deadline[];

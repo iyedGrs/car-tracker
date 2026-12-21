@@ -41,6 +41,8 @@ export interface FuelFillInput {
   station: string | null;
   liters: number | null;
   paid_by: number | null;
+  /** Range the car showed before filling, when the user typed it. */
+  range_km?: number;
 }
 
 export interface FuelStats {

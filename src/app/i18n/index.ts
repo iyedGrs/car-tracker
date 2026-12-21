@@ -8,13 +8,15 @@ import maintenanceFr from "./maintenance.fr.json";
 import maintenanceEn from "./maintenance.en.json";
 import uiFr from "./ui.fr.json";
 import uiEn from "./ui.en.json";
+import tripsFr from "./trips.fr.json";
+import tripsEn from "./trips.en.json";
 
 export const LANGUAGES = ["fr", "en"] as const;
 
 void i18n.use(initReactI18next).init({
   resources: {
-    fr: { translation: fr, dashboard: dashboardFr, maintenance: maintenanceFr, ui: uiFr },
-    en: { translation: en, dashboard: dashboardEn, maintenance: maintenanceEn, ui: uiEn },
+    fr: { translation: fr, dashboard: dashboardFr, maintenance: maintenanceFr, ui: uiFr, trips: tripsFr },
+    en: { translation: en, dashboard: dashboardEn, maintenance: maintenanceEn, ui: uiEn, trips: tripsEn },
   },
   lng: "fr",
   fallbackLng: "fr",

@@ -68,7 +68,7 @@ export function RemindersView() {
       <div className="km-bar">
         <div>
           <span className="tile-label">{tu("odometer")}</span>
-          <strong>{fmtKm(data.current_km, lang)}</strong>
+          <strong>{data.current_km_estimated && "≈ "}{fmtKm(data.current_km, lang)}</strong>
           {data.km_per_week !== null && <span className="muted small">{t("kmPerWeek", { km: data.km_per_week })}</span>}
         </div>
         <button className="btn btn-soft" onClick={() => setKmOpen(true)}><Icon name="gauge" size={18} /> {tu("updateKm")}</button>
@@ -92,7 +92,7 @@ export function RemindersView() {
         </details>
       )}
 
-      <KmSheet open={kmOpen} onClose={() => setKmOpen(false)} currentKm={data.current_km} onSaved={load} />
+      <KmSheet open={kmOpen} onClose={() => setKmOpen(false)} currentKm={data.current_km} realKm={data.real_km} onSaved={load} />
     </>
   );
 }

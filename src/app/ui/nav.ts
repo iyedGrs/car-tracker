@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-export const TABS = ["home", "fuel", "care", "more"] as const;
+export const TABS = ["home", "trips", "fuel", "care", "more"] as const;
 export type Tab = (typeof TABS)[number];
 /** Something to open right after switching tab, e.g. the add fill-up sheet. */
 export type Intent = "add-fuel" | "add-service" | "update-km" | null;

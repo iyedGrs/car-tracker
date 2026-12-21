@@ -30,3 +30,9 @@ Other scripts: `npm test`, `npm run typecheck`, `npm run build`.
 - Statuses: OK, due soon (30 days, or under 10% of the km interval left), overdue, unknown (never recorded or no interval). Paperwork is due soon 30 days before.
 - The first service is not recorded as done: the oil, oil filter, air filter and spark plug items show as planned until a service is added.
 - Translations are in `src/app/i18n/maintenance.{fr,en}.json` (own namespace).
+
+## Trips (day plan and refuel warning)
+- Save your places, plan the day's stops, and the app gets km and travel time with traffic, warns when to refuel and shows where the fuel went. Design: `docs/superpowers/specs/2026-12-21-trips-design.md`.
+- Before deploying: create a free TomTom account and API key, run `npx wrangler secret put TOMTOM_API_KEY`, then `npm run db:migrate:remote`, then `npm run deploy`.
+- `MAP_PROVIDER` in `wrangler.jsonc` picks the maps service. To add one, implement `MapProvider` in `src/worker/maps/` and list it in `index.ts`.
+- The current km is now the last typed number plus the trips done since, shown with "≈".

@@ -3,10 +3,12 @@ import { verifyAccessJwt } from "./access";
 import { maintenance } from "./maintenance";
 import { parseCarInput, parseLanguage } from "./validate";
 import { fuelRoutes } from "./fuel";
+import { trips } from "./trips";
+import type { MapsEnv } from "./maps";
 import { dashboard, exportRoutes } from "./dashboard";
 import type { Car, User } from "../shared/types";
 
-interface Env {
+interface Env extends MapsEnv {
   DB: D1Database;
   RECEIPTS: KVNamespace;
   ALLOWED_EMAILS: string;
@@ -76,5 +78,6 @@ app.route("/api/maintenance", maintenance);
 app.route("/api/fuel", fuelRoutes);
 app.route("/api/dashboard", dashboard);
 app.route("/api/export", exportRoutes);
+app.route("/api/trips", trips);
 
 export default app;
