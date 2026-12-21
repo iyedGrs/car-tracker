@@ -181,6 +181,7 @@ function FuelForm({ data, userId, lastKm, onSaved }: { data: FuelData; userId: n
         station: station.trim() || null,
         liters: liters ? Number(liters.replace(",", ".")) : null,
         paid_by: paidBy,
+        ...(Number.isFinite(rangeNum) && rangeNum >= 0 ? { range_km: rangeNum } : {}),
       });
       onSaved();
     } catch {

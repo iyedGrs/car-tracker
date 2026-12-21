@@ -20,6 +20,8 @@
     { "binding": "RECEIPTS", "id": "c6cc44004d7a4747af384e718508ba46" }
   ],
   "vars": {
+    // Maps service for the Trips tab: "tomtom", or "fake" for offline figures. Its key is a secret, see README.
+    "MAP_PROVIDER": "tomtom",
     // Comma-separated emails allowed to use the app (the two users)
     "ALLOWED_EMAILS": "testiyed1@gmail.com,ilefgrassi6@gmail.com",
     // Cloudflare Access: team domain, e.g. myteam.cloudflareaccess.com, and the application AUD tag

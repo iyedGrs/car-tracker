@@ -5,7 +5,7 @@ import { fmtKm, todayIso } from "./format";
 import { Sheet } from "../ui/Sheet";
 
 /** Quick odometer reading, used from Home and from the Care tab. */
-export function KmSheet({ open, onClose, currentKm, onSaved }: { open: boolean; onClose: () => void; currentKm: number; onSaved: () => void }) {
+export function KmSheet({ open, onClose, currentKm, realKm, onSaved }: { open: boolean; onClose: () => void; currentKm: number; realKm: number; onSaved: () => void }) {
   const { t, i18n } = useTranslation("ui");
   const { t: tm } = useTranslation("maintenance");
   const [km, setKm] = useState("");
@@ -30,7 +30,7 @@ export function KmSheet({ open, onClose, currentKm, onSaved }: { open: boolean; 
       <form className="form" onSubmit={(e) => void submit(e)}>
         <label className="field">
           <span>{t("km.label")}</span>
-          <input className="big-input" autoFocus required type="number" inputMode="numeric" min={currentKm}
+          <input className="big-input" autoFocus required type="number" inputMode="numeric" min={realKm}
             placeholder={String(currentKm)} value={km} onChange={(e) => setKm(e.target.value)} />
           <small>{t("km.hint", { km: fmtKm(currentKm, i18n.language) })}</small>
         </label>

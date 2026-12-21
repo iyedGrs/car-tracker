@@ -1,5 +1,6 @@
 // Small inline icon set (stroke icons, 24px grid). No dependency needed.
 const PATHS = {
+  route: "M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7",
   home: "M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10",
   fuel: "M4 20V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15M3 20h12M4 10h10M14 8h2.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V8.5L18 6",
   wrench: "M14.5 5.5a4.5 4.5 0 0 0 4.9 6.1L12 19a2.1 2.1 0 0 1-3-3l7.4-7.4a4.5 4.5 0 0 1-1.9-3.1ZM14.5 5.5 17 3l1 3 3 1-2.5 2.5",

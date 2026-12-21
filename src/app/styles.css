@@ -337,3 +337,16 @@ button.link-row { width: 100%; background: none; border: 0; padding: 0; font: in
 .tank-line { margin: 0; font-size: 0.95rem; }
 .tank.over .tank-line strong { color: var(--red); }
 @media (prefers-reduced-motion: reduce) { .tank-bar > span { transition: none; } }
+
+/* ---------- Trips ---------- */
+.map { height: 15rem; border-radius: var(--radius); overflow: hidden; background: var(--grey-soft); isolation: isolate; }
+.map-pin { display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.75rem; border: 2px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
+.trip-row { display: grid; grid-template-columns: 7.8rem 1fr; gap: 0.6rem; padding: 0.7rem 0.9rem; align-items: start; }
+.trip-row input[type="time"] { padding: 0.4rem 0.45rem; min-height: 40px; }
+.trip-row.off .row-main > strong { text-decoration: line-through; color: var(--muted); }
+.trip-actions { grid-column: 1 / -1; display: flex; gap: 0.35rem; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
+.trip-actions input { width: 6rem; min-height: 36px; padding: 0.3rem 0.5rem; }
+.flip { display: inline-block; transform: rotate(-90deg); }
+.flop { display: inline-block; transform: rotate(90deg); }
+.notice { padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.9rem; background: var(--green-soft); color: var(--green); }
+.notice.bad { background: var(--red-soft); color: var(--red); }

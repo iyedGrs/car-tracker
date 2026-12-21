@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "./api";
 import { Maintenance } from "./maintenance/Maintenance";
@@ -9,7 +9,10 @@ import { Icon, type IconName } from "./ui/Icon";
 import { NavContext, TABS, type Intent, type Nav, type Tab } from "./ui/nav";
 import type { Language, User } from "../shared/types";
 
-const TAB_ICONS: Record<Tab, IconName> = { home: "home", fuel: "fuel", care: "wrench", more: "more" };
+// Loaded on demand: the map library is only needed on this tab.
+const Trips = lazy(() => import("./trips/Trips").then((m) => ({ default: m.Trips })));
+
+const TAB_ICONS: Record<Tab, IconName> = { home: "home", trips: "route", fuel: "fuel", care: "wrench", more: "more" };
 
 const tabFromHash = (): Tab => {
   const h = window.location.hash.slice(1);
@@ -79,6 +82,7 @@ export function App() {
     <NavContext.Provider value={nav}>
       <main className="page" key={tab}>
         {tab === "home" && <Dashboard />}
+        {tab === "trips" && <Suspense fallback={<div className="skel" style={{ height: "14rem" }} />}><Trips /></Suspense>}
         {tab === "fuel" && <FuelLog userId={user.id} />}
         {tab === "care" && <Maintenance />}
         {tab === "more" && <More user={user} onLanguage={(l) => void changeLanguage(l)} />}
